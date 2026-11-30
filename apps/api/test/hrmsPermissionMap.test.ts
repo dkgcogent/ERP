@@ -12,7 +12,7 @@ const rules = compileRules(HRMS_PERMISSION_MAP);
 function mounts(): Array<{ prefix: string; file: string }> {
   const index = fs.readFileSync(path.join(HRMS, 'index.ts'), 'utf8');
   const loader = fs.readFileSync(path.join(HRMS, 'legacyLoader.ts'), 'utf8');
-  const keyToFile = new Map([...loader.matchAll(/(\w+): r\('\.\/legacy\/routes\/(\w+)'\)/g)].map((m) => [m[1], m[2]]));
+  const keyToFile = new Map([...loader.matchAll(/(\w+): r\(require\('\.\/legacy\/routes\/(\w+)'\)\)/g)].map((m) => [m[1], m[2]]));
   return [...index.matchAll(/router\.use\('([^']+)', routes\.(\w+)\)/g)].map((m) => ({
     prefix: m[1],
     file: path.join(HRMS, 'legacy/routes', `${keyToFile.get(m[2])}.ts`),

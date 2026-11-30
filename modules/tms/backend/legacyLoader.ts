@@ -6,35 +6,36 @@ import type { Router } from 'express';
 import type { Pool } from 'mysql2/promise';
 
 type Factory = (...args: unknown[]) => Router;
-const f = (p: string): Factory => require(p) as Factory;
+// Each call passes require('<literal>') so Vercel's file tracer packages the route file (a require(variable) is invisible to it).
+const f = (mod: unknown): Factory => mod as Factory;
 
 export const factories = {
-  customers: f('./legacy/routes/customer'),
-  vendors: f('./legacy/routes/vendor'),
-  vehicles: f('./legacy/routes/vehicle'),
-  drivers: f('./legacy/routes/driver'),
-  projects: f('./legacy/routes/project'),
-  dashboard: f('./legacy/routes/dashboard'),
-  transactions: f('./legacy/routes/transaction'),
-  fixedTransactions: f('./legacy/routes/fixedTransactions'),
-  adhocTransactions: f('./legacy/routes/adhocTransactions'),
-  dailyVehicleTransactions: f('./legacy/routes/dailyVehicleTransactions'),
-  billing: f('./legacy/routes/billing'),
-  reports: f('./legacy/routes/reports'),
-  locations: f('./legacy/routes/location'),
-  pincode: f('./legacy/routes/pincode'),
-  ifsc: f('./legacy/routes/ifsc'),
-  payments: f('./legacy/routes/payment'),
-  notifications: f('./legacy/routes/notifications'),
-  export: f('./legacy/routes/export'),
-  import: f('./legacy/routes/import'),
-  rates: f('./legacy/routes/rates'),
-  vehicleProjectLinking: f('./legacy/routes/vehicleProjectLinking'),
-  vehicleRelationships: f('./legacy/routes/vehicleRelationships'),
-  sasUpload: f('./legacy/routes/sasUpload'),
-  customerCommercials: f('./legacy/routes/customerCommercials'),
-  vendorCommercials: f('./legacy/routes/vendorCommercials'),
-  employees: f('./legacy/routes/employee'),
+  customers: f(require('./legacy/routes/customer')),
+  vendors: f(require('./legacy/routes/vendor')),
+  vehicles: f(require('./legacy/routes/vehicle')),
+  drivers: f(require('./legacy/routes/driver')),
+  projects: f(require('./legacy/routes/project')),
+  dashboard: f(require('./legacy/routes/dashboard')),
+  transactions: f(require('./legacy/routes/transaction')),
+  fixedTransactions: f(require('./legacy/routes/fixedTransactions')),
+  adhocTransactions: f(require('./legacy/routes/adhocTransactions')),
+  dailyVehicleTransactions: f(require('./legacy/routes/dailyVehicleTransactions')),
+  billing: f(require('./legacy/routes/billing')),
+  reports: f(require('./legacy/routes/reports')),
+  locations: f(require('./legacy/routes/location')),
+  pincode: f(require('./legacy/routes/pincode')),
+  ifsc: f(require('./legacy/routes/ifsc')),
+  payments: f(require('./legacy/routes/payment')),
+  notifications: f(require('./legacy/routes/notifications')),
+  export: f(require('./legacy/routes/export')),
+  import: f(require('./legacy/routes/import')),
+  rates: f(require('./legacy/routes/rates')),
+  vehicleProjectLinking: f(require('./legacy/routes/vehicleProjectLinking')),
+  vehicleRelationships: f(require('./legacy/routes/vehicleRelationships')),
+  sasUpload: f(require('./legacy/routes/sasUpload')),
+  customerCommercials: f(require('./legacy/routes/customerCommercials')),
+  vendorCommercials: f(require('./legacy/routes/vendorCommercials')),
+  employees: f(require('./legacy/routes/employee')),
 };
 
 export interface NotificationServiceLike {

@@ -12,7 +12,7 @@ const rules = compileRules(TMS_PERMISSION_MAP);
 function mounts(): Array<{ prefix: string; file: string }> {
   const index = fs.readFileSync(path.join(TMS, 'index.ts'), 'utf8');
   const loader = fs.readFileSync(path.join(TMS, 'legacyLoader.ts'), 'utf8');
-  const keyToFile = new Map([...loader.matchAll(/(\w+): f\('\.\/(legacy\/routes\/\w+)'\)/g)].map((m) => [m[1], m[2]]));
+  const keyToFile = new Map([...loader.matchAll(/(\w+): f\(require\('\.\/(legacy\/routes\/\w+)'\)\)/g)].map((m) => [m[1], m[2]]));
   return [...index.matchAll(/router\.use\('([^']+)', F\.(\w+)\(/g)].map((m) => ({
     prefix: m[1],
     file: path.join(TMS, `${keyToFile.get(m[2])}.js`),

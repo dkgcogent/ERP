@@ -5,12 +5,22 @@
   "functions": {
     "api/index.ts": {
       "memory": 2048,
-      "maxDuration": 60
+      "maxDuration": 60,
+      "includeFiles": "modules/*/backend/legacy/**"
     }
   },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api" },
-    { "source": "/health", "destination": "/api" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/api/(.*)",
+      "destination": "/api"
+    },
+    {
+      "source": "/health",
+      "destination": "/api"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
   ]
 }

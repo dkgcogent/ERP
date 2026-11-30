@@ -5,39 +5,39 @@
 // Runtime and Vercel bundling are unaffected (static string requires are traced normally).
 import type { RequestHandler, Router } from 'express';
 
-const r = (p: string): Router => {
-  const mod = require(p);
+// Each call passes require('<literal>') so Vercel's file tracer packages (and compiles) the route file.
+const r = (mod: any): Router => {
   return (mod.default ?? mod) as Router;
 };
 
 export const routes = {
-  adminAttendance: r('./legacy/routes/adminAttendanceRoutes'),
-  appointmentLetter: r('./legacy/routes/appointmentLetterRoutes'),
-  asset: r('./legacy/routes/assetRoutes'),
-  attendance: r('./legacy/routes/attendanceRoutes'),
-  auth: r('./legacy/routes/authRoutes'),
-  award: r('./legacy/routes/awardRoutes'),
-  benefits: r('./legacy/routes/benefitsRoutes'),
-  card: r('./legacy/routes/cardRoutes'),
-  communication: r('./legacy/routes/communicationRoutes'),
-  compliance: r('./legacy/routes/complianceRoutes'),
-  csvExport: r('./legacy/routes/csvExportRoutes'),
-  dashboard: r('./legacy/routes/dashboardRoutes'),
-  document: r('./legacy/routes/documentRoutes'),
-  employee: r('./legacy/routes/employeeRoutes'),
-  expense: r('./legacy/routes/expenseRoutes'),
-  kra: r('./legacy/routes/kraRoutes'),
-  leave: r('./legacy/routes/leaveRoutes'),
-  masterData: r('./legacy/routes/masterData'),
-  offerLetter: r('./legacy/routes/offerLetterRoutes'),
-  payroll: r('./legacy/routes/payrollRoutes'),
-  pdf: r('./legacy/routes/pdfRoutes'),
-  performance: r('./legacy/routes/performanceRoutes'),
-  policy: r('./legacy/routes/policyRoutes'),
-  promotion: r('./legacy/routes/promotionRoutes'),
-  recruitment: r('./legacy/routes/recruitmentRoutes'),
-  task: r('./legacy/routes/taskRoutes'),
-  training: r('./legacy/routes/trainingRoutes'),
+  adminAttendance: r(require('./legacy/routes/adminAttendanceRoutes')),
+  appointmentLetter: r(require('./legacy/routes/appointmentLetterRoutes')),
+  asset: r(require('./legacy/routes/assetRoutes')),
+  attendance: r(require('./legacy/routes/attendanceRoutes')),
+  auth: r(require('./legacy/routes/authRoutes')),
+  award: r(require('./legacy/routes/awardRoutes')),
+  benefits: r(require('./legacy/routes/benefitsRoutes')),
+  card: r(require('./legacy/routes/cardRoutes')),
+  communication: r(require('./legacy/routes/communicationRoutes')),
+  compliance: r(require('./legacy/routes/complianceRoutes')),
+  csvExport: r(require('./legacy/routes/csvExportRoutes')),
+  dashboard: r(require('./legacy/routes/dashboardRoutes')),
+  document: r(require('./legacy/routes/documentRoutes')),
+  employee: r(require('./legacy/routes/employeeRoutes')),
+  expense: r(require('./legacy/routes/expenseRoutes')),
+  kra: r(require('./legacy/routes/kraRoutes')),
+  leave: r(require('./legacy/routes/leaveRoutes')),
+  masterData: r(require('./legacy/routes/masterData')),
+  offerLetter: r(require('./legacy/routes/offerLetterRoutes')),
+  payroll: r(require('./legacy/routes/payrollRoutes')),
+  pdf: r(require('./legacy/routes/pdfRoutes')),
+  performance: r(require('./legacy/routes/performanceRoutes')),
+  policy: r(require('./legacy/routes/policyRoutes')),
+  promotion: r(require('./legacy/routes/promotionRoutes')),
+  recruitment: r(require('./legacy/routes/recruitmentRoutes')),
+  task: r(require('./legacy/routes/taskRoutes')),
+  training: r(require('./legacy/routes/trainingRoutes')),
 };
 
 const uploadConfig = require('./legacy/config/uploadConfig') as { UPLOAD_BASE_DIR: string; ASSETS_DIR: string };
