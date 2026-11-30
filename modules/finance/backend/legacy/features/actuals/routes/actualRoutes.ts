@@ -21,6 +21,7 @@ const router = Router();
 // router.use(authenticateToken);
 
 router.get('/financial-years', getAvailableYears);
+router.get('/available-years', getAvailableYears); // the Salary page calls this name
 
 router.get('/revenue-direct-expense', getRevenueDirectExpenses);
 router.post('/revenue-direct-expense', saveRevenueDirectExpenses);

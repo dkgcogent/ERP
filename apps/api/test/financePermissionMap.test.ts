@@ -42,7 +42,7 @@ const can = (role: string, method: string, p: string) => {
 describe('Finance permission map', () => {
   it('finds all Finance routes in the 6 mounted route files', () => {
     expect(mounts()).toHaveLength(6);
-    expect(all.length).toBe(57);
+    expect(all.length).toBe(58);
   });
 
   it('maps every Finance route', () => {

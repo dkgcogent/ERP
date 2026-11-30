@@ -52,7 +52,15 @@ import {
 } from '@mui/icons-material';
 import { useNavigate, useParams } from '@hrms/router';
 import { apiService, API_BASE_URL } from '../../services/api';
-import axios from 'axios';
+import axiosBase from 'axios';
+
+// Letter lookups below call the API directly; send the login token like apiService does (401 otherwise -> salary ₹0).
+const axios = axiosBase.create();
+axios.interceptors.request.use((config) => {
+  const token = localStorage.getItem('authToken');
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
 import * as XLSX from 'xlsx';
 
 interface PayrollRecord {
