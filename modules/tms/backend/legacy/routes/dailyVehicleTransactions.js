@@ -3717,6 +3717,87 @@ module.exports = (pool) => {
   }
 
   // Delete specific file from transaction
+  // ---------------- Trip Document (stored in MySQL, not Azure) ----------------
+  // One document per entry. Fixed entries live in fixed_transactions, Adhoc/Replacement in adhoc_transactions,
+  // and their IDs can overlap, so every call names the type (?type=Fixed|Adhoc|Replacement).
+  // The bytes live in tms_trip_documents; <table>.TripDocument keeps the file name so lists show it exists.
+  // 4 MB cap: Vercel rejects request bodies over 4.5 MB.
+  const TRIP_DOC_MAX = 4 * 1024 * 1024;
+  const TRIP_DOC_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
+  const tripDocTable = (type) => (type === 'Fixed' ? 'fixed_transactions' : type === 'Adhoc' || type === 'Replacement' ? 'adhoc_transactions' : null);
+  const tripDocTarget = (req, res) => {
+    const id = Number(req.params.id);
+    const table = tripDocTable(req.query.type);
+    if (!Number.isInteger(id) || id <= 0 || !table) {
+      res.status(400).json({ error: 'A valid transaction id and ?type=Fixed|Adhoc|Replacement are required' });
+      return null;
+    }
+    return { id, table };
+  };
+
+  router.put('/:id/trip-document', express.raw({ type: () => true, limit: TRIP_DOC_MAX }), async (req, res) => {
+    const t = tripDocTarget(req, res);
+    if (!t) return;
+    try {
+      const mime = String(req.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+      if (!TRIP_DOC_TYPES.includes(mime)) return res.status(400).json({ error: 'Only PDF, JPG and PNG files are allowed' });
+      const data = req.body;
+      if (!Buffer.isBuffer(data) || data.length === 0) return res.status(400).json({ error: 'The file is empty' });
+      let fileName = 'document';
+      try { fileName = decodeURIComponent(req.get('X-File-Name') || 'document'); } catch { /* keep default */ }
+      fileName = fileName.replace(/[\\/\r\n"]/g, '_').slice(0, 200) || 'document';
+
+      const [rows] = await pool.query(`SELECT TransactionID FROM ${t.table} WHERE TransactionID = ?`, [t.id]);
+      if (!rows.length) return res.status(404).json({ error: 'Transaction not found' });
+
+      await pool.query(
+        `INSERT INTO tms_trip_documents (trip_table, transaction_id, file_name, mime_type, size_bytes, data)
+         VALUES (?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE file_name = VALUES(file_name), mime_type = VALUES(mime_type),
+           size_bytes = VALUES(size_bytes), data = VALUES(data), updated_at = CURRENT_TIMESTAMP`,
+        [t.table, t.id, fileName, mime, data.length, data],
+      );
+      await pool.query(`UPDATE ${t.table} SET TripDocument = ? WHERE TransactionID = ?`, [fileName, t.id]);
+      res.json({ success: true, fileName, size: data.length });
+    } catch (error) {
+      console.error('Trip document upload failed:', error);
+      res.status(500).json({ error: 'Failed to save the trip document' });
+    }
+  });
+
+  router.get('/:id/trip-document', async (req, res) => {
+    const t = tripDocTarget(req, res);
+    if (!t) return;
+    try {
+      const [rows] = await pool.query(
+        'SELECT file_name, mime_type, data FROM tms_trip_documents WHERE trip_table = ? AND transaction_id = ?',
+        [t.table, t.id],
+      );
+      if (!rows.length) return res.status(404).json({ error: 'No trip document for this transaction' });
+      const doc = rows[0];
+      res.set('Content-Type', doc.mime_type);
+      res.set('Content-Disposition', `inline; filename*=UTF-8''${encodeURIComponent(doc.file_name)}`);
+      res.set('Cache-Control', 'private, no-store');
+      res.send(doc.data);
+    } catch (error) {
+      console.error('Trip document read failed:', error);
+      res.status(500).json({ error: 'Failed to read the trip document' });
+    }
+  });
+
+  router.delete('/:id/trip-document', async (req, res) => {
+    const t = tripDocTarget(req, res);
+    if (!t) return;
+    try {
+      await pool.query('DELETE FROM tms_trip_documents WHERE trip_table = ? AND transaction_id = ?', [t.table, t.id]);
+      await pool.query(`UPDATE ${t.table} SET TripDocument = NULL WHERE TransactionID = ?`, [t.id]);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Trip document delete failed:', error);
+      res.status(500).json({ error: 'Failed to delete the trip document' });
+    }
+  });
+
   router.delete('/:id/files/:fieldName', async (req, res) => {
     try {
       const { id, fieldName } = req.params;

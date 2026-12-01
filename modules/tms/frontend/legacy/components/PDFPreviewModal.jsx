@@ -1,5 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import './PDFPreviewModal.css';
+
+// Rendered into <body> (portal): inside the form, a parent section's stacking context trapped the popup
+// under other sections and the suite header, hiding its close button.
 
 const PDFPreviewModal = ({ isOpen, onClose, pdfUrl, fileName }) => {
   const [loading, setLoading] = useState(true);
@@ -88,9 +92,17 @@ const PDFPreviewModal = ({ isOpen, onClose, pdfUrl, fileName }) => {
     }
   };
 
+  // Esc closes the preview.
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <div className="pdf-preview-modal-overlay" onClick={onClose}>
       <div className="pdf-preview-modal" onClick={(e) => e.stopPropagation()}>
         {/* Modal Header */}
@@ -215,7 +227,8 @@ const PDFPreviewModal = ({ isOpen, onClose, pdfUrl, fileName }) => {
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

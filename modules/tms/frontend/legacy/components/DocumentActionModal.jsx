@@ -1,5 +1,9 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import './DocumentActionModal.css';
+
+// Rendered into <body> (portal): inside the form, a parent section's stacking context trapped the popup
+// under other sections and the suite header, hiding its close button.
 
 const DocumentActionModal = ({ 
   isOpen, 
@@ -47,7 +51,7 @@ const DocumentActionModal = ({
     onClose();
   };
 
-  return (
+  return createPortal(
     <div className="document-action-modal-overlay" onClick={handleOverlayClick}>
       <div className="document-action-modal">
         <div className="document-action-modal-header">
@@ -109,7 +113,8 @@ const DocumentActionModal = ({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

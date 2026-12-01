@@ -190,6 +190,18 @@ export const projectAPI = {
 
 // Vehicle Transaction API
 // Original combined API (keeping for backward compatibility)
+// Trip Document for a Daily Vehicle Entry: stored in the database (not Azure). type = Fixed | Adhoc | Replacement.
+export const tripDocumentAPI = {
+  maxBytes: 4 * 1024 * 1024, // Vercel rejects request bodies over 4.5 MB
+  upload: (id, type, file) => api.put(`/daily-vehicle-transactions/${id}/trip-document`, file, {
+    params: { type },
+    headers: { 'Content-Type': file.type || 'application/octet-stream', 'X-File-Name': encodeURIComponent(file.name) },
+    timeout: 120000,
+  }),
+  get: (id, type) => api.get(`/daily-vehicle-transactions/${id}/trip-document`, { params: { type }, responseType: 'blob' }),
+  remove: (id, type) => api.delete(`/daily-vehicle-transactions/${id}/trip-document`, { params: { type } }),
+};
+
 export const vehicleTransactionAPI = {
   getAll: (params) => {
     if (typeof params === 'string') {

@@ -69,6 +69,9 @@ export const TMS_PERMISSION_MAP: RouteRule[] = [
   // ---------------- trips ----------------
   rule('GET', '/daily-vehicle-transactions/export/*', 'tms.data.export'),
   rule('DELETE', '/daily-vehicle-transactions/:id/files/:fieldName', 'tms.trip.edit'),
+  // Trip Document (stored in the DB): uploaded right after a create too, so create OR edit may write it.
+  rule('PUT', '/daily-vehicle-transactions/:id/trip-document', ['tms.trip.create', 'tms.trip.edit']),
+  rule('DELETE', '/daily-vehicle-transactions/:id/trip-document', ['tms.trip.create', 'tms.trip.edit']),
   ...crud('/daily-vehicle-transactions', 'trip'),
   ...crud('/transactions', 'trip'),
   ...crud('/fixed-transactions', 'trip'),

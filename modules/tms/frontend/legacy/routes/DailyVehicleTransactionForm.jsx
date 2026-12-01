@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import * as xlsx from 'xlsx';
-import { vehicleTransactionAPI, adhocTransactionAPI, customerAPI, vehicleAPI, driverAPI, projectAPI, vendorAPI, commercialAPI, apiHelpers } from '../services/api';
+import { vehicleTransactionAPI, tripDocumentAPI, adhocTransactionAPI, customerAPI, vehicleAPI, driverAPI, projectAPI, vendorAPI, commercialAPI, apiHelpers } from '../services/api';
 import DataTable from '../components/DataTable';
 import ExportColumnModal from '../components/ExportColumnModal';
 
@@ -247,6 +247,7 @@ const DailyVehicleTransactionForm = () => {
     DriverLicenceDoc: null,
     TollExpensesDoc: null,
     ParkingChargesDoc: null,
+    TripDocument: null,
     OpeningKMImage: null,
     ClosingKMImage: null
   });
@@ -1954,6 +1955,52 @@ const DailyVehicleTransactionForm = () => {
   };
 
   // Create a wrapper function for each DocumentUpload field (following Vendor Form pattern)
+  // ---- Trip Document (stored in the database, not Azure) ----
+  // Viewing needs the login token, so the file is fetched and shown through a local blob: URL.
+  // "#/<name>" at the end lets DocumentUpload read the file name and type from the URL.
+  const [tripDocUrl, setTripDocUrl] = useState(null);
+  const [tripDocRemoved, setTripDocRemoved] = useState(false);
+  useEffect(() => {
+    let objectUrl = null;
+    let cancelled = false;
+    setTripDocUrl(null);
+    setTripDocRemoved(false);
+    const id = editingTransaction?.TransactionID;
+    const type = editingTransaction?.TripType;
+    if (id && type && editingTransaction?.TripDocument) {
+      tripDocumentAPI.get(id, type)
+        .then((res) => {
+          if (cancelled) return;
+          objectUrl = URL.createObjectURL(res.data);
+          setTripDocUrl(`${objectUrl}#/${editingTransaction.TripDocument}`);
+        })
+        .catch((err) => console.warn('Trip document could not be loaded:', err));
+    }
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [editingTransaction?.TransactionID, editingTransaction?.TripType, editingTransaction?.TripDocument]);
+
+  // Called after the entry itself is saved (a new entry has no ID before that).
+  // Returns the entry's TripDocument value afterwards (file name, null, or undefined when unchanged).
+  const saveTripDocument = async (id, type) => {
+    if (!id || !type) return undefined;
+    try {
+      if (files.TripDocument instanceof File) {
+        const res = await tripDocumentAPI.upload(id, type, files.TripDocument);
+        return res?.data?.fileName || files.TripDocument.name;
+      }
+      if (tripDocRemoved) {
+        await tripDocumentAPI.remove(id, type);
+        return null;
+      }
+    } catch (err) {
+      apiHelpers.showError(err, 'The entry was saved, but the Trip Document could not be uploaded');
+    }
+    return undefined;
+  };
+
   const createFileChangeHandler = (fieldName) => {
     return (file) => {
       console.log(`📁 TRANSACTION FILE CHANGE - ${fieldName}:`, file);
@@ -3661,12 +3708,15 @@ const DailyVehicleTransactionForm = () => {
         console.log('🔧 UPDATING TRANSACTION:', editingTransaction.TransactionID);
         // Use the combined API's update method for all transaction types with JSON payload
         await vehicleTransactionAPI.update(editingTransaction.TransactionID, payload);
+        const tripDoc = await saveTripDocument(editingTransaction.TransactionID, editingTransaction.TripType || masterData.TypeOfTransaction);
         apiHelpers.showSuccess('Transaction updated successfully');
-        await handleEdit(editingTransaction);
+        await handleEdit(tripDoc === undefined ? editingTransaction : { ...editingTransaction, TripDocument: tripDoc });
       } else {
         console.log('🚀 CREATING NEW TRANSACTION');
         // Use the combined API's create method for consistent behavior
-        await vehicleTransactionAPI.create(payload);
+        const created = await vehicleTransactionAPI.create(payload);
+        const createdRow = created?.data || {};
+        await saveTripDocument(createdRow.TransactionID, createdRow.TripType || masterData.TypeOfTransaction);
         apiHelpers.showSuccess('Transaction created successfully');
         resetForm();
       }
@@ -3793,6 +3843,7 @@ const DailyVehicleTransactionForm = () => {
       DriverLicenceDoc: null,
       TollExpensesDoc: null,
       ParkingChargesDoc: null,
+      TripDocument: null,
       OpeningKMImage: null,
       ClosingKMImage: null
     });
@@ -4389,6 +4440,7 @@ const DailyVehicleTransactionForm = () => {
         DriverLicenceDoc: null,
         TollExpensesDoc: null,
         ParkingChargesDoc: null,
+        TripDocument: null,
         OpeningKMImage: null,
         ClosingKMImage: null
       });
@@ -4566,6 +4618,7 @@ const DailyVehicleTransactionForm = () => {
       { key: 'DriverLicenceDoc', label: 'Driver Licence Doc' },
       { key: 'TollExpensesDoc', label: 'Toll Expenses Doc' },
       { key: 'ParkingChargesDoc', label: 'Parking Charges Doc' },
+      { key: 'TripDocument', label: 'Trip Document' },
       { key: 'OpeningKMImage', label: 'Opening KM Image' },
       { key: 'ClosingKMImage', label: 'Closing KM Image' },
       { key: 'Remarks', label: 'Remarks' },
@@ -6371,6 +6424,27 @@ const DailyVehicleTransactionForm = () => {
                     Trip Close
                   </label>
                 </div>
+              </div>
+            </div>
+          )}
+
+          {/* TRIP DOCUMENT - one document per entry, all placement types (View / Download via DocumentUpload) */}
+          {masterData.TypeOfTransaction && (
+            <div className="form-section trip-document-section">
+              <div className="form-grid">
+                <DocumentUpload
+                  label="Trip Document"
+                  name="TripDocument"
+                  value={files.TripDocument}
+                  onChange={createFileChangeHandler('TripDocument')}
+                  accept=".pdf,.jpg,.jpeg,.png"
+                  required={false}
+                  isEditing={!!editingTransaction}
+                  existingFileUrl={tripDocUrl}
+                  maxFileSize={tripDocumentAPI.maxBytes}
+                  onDelete={() => setTripDocRemoved(true)}
+                  entityType="transactions"
+                />
               </div>
             </div>
           )}
