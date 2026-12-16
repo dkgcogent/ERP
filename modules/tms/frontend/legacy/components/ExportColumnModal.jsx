@@ -43,7 +43,8 @@ const ExportColumnModal = ({
   defaultSelectedKeys = null,
   fileName = 'Transactions_Export',
   sheetName = 'Transactions',
-  title = 'Select Columns to Export'
+  title = 'Select Columns to Export',
+  fixedSheetKeys = null // optional Set of column keys: the only columns on the 'Fixed' sheet
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [isExporting, setIsExporting] = useState(false);
@@ -474,10 +475,13 @@ const ExportColumnModal = ({
           return t !== 'fixed';
         });
 
-        const fixedCols = activeColumns.filter(c => {
-          const normKey = String(c.key || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-          return !ADHOC_ONLY_KEYS.has(normKey);
-        });
+        // When the page gives the Fixed form's fields, the Fixed sheet shows only those (in the chosen order).
+        const fixedCols = fixedSheetKeys
+          ? activeColumns.filter(c => fixedSheetKeys.has(c.key))
+          : activeColumns.filter(c => {
+              const normKey = String(c.key || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+              return !ADHOC_ONLY_KEYS.has(normKey);
+            });
 
         const adhocCols = activeColumns.filter(c => {
           const normKey = String(c.key || '').toLowerCase().replace(/[^a-z0-9]/g, '');

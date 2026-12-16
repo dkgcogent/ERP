@@ -98,6 +98,23 @@ const convertTo24Hour = (time12) => {
 
 
 
+// Columns of the Excel export's 'Fixed' sheet: exactly the Fixed form's fields (+ ID and timestamps).
+// Without this the Fixed sheet carried every Adhoc / billing column too.
+const FIXED_EXPORT_KEYS = new Set([
+      '__serial_number__', 'TransactionID', 'TripType',
+      'VehicleNumber', 'CompanyName', 'GSTNo', 'ProjectName', 'Location',
+      'VehicleType', 'VendorName', 'VendorCode', 'DriverName', 'DriverNumber',
+      'TripNo', 'ReplacementDriverName', 'ReplacementDriverNo',
+      'TransactionDate', 'ServiceDate', 'VehicleReturnDate',
+      'VehicleReportingAtHub', 'VehicleEntryInHub', 'VehicleOutFromHubForDelivery',
+      'VehicleReturnAtHub', 'VehicleEnteredAtHubReturn', 'VehicleOutFromHubFinal',
+      'OpeningKM', 'OpeningKMImage', 'TotalDeliveries', 'TotalDeliveriesAttempted', 'TotalDeliveriesDone',
+      'ClosingKM', 'ClosingKMImage', 'TotalKM',
+      'TollExpenses', 'ParkingCharges', 'HandlingCharges', 'TotalDutyHours',
+      'Remarks', 'TripClose', 'TripDocument',
+      'CreatedAt', 'UpdatedAt',
+    ]);
+
 const DailyVehicleTransactionForm = () => {
   // Form data persistence functions
   const loadFormDataFromStorage = () => {
@@ -4626,32 +4643,10 @@ const DailyVehicleTransactionForm = () => {
       { key: 'UpdatedAt', label: 'Updated At' }
     ];
 
-    // Scan loaded transactions to dynamically capture any additional keys
-    const knownKeys = new Set(baseColumns.map(c => c.key));
-    const extraColumns = [];
+    // No automatic "every database field" columns any more: that added internal fields
+    // (VehicleIDs, LocationID, commercial ids, display helpers...) that are not on the form.
 
-    if (transactions && transactions.length > 0) {
-      transactions.forEach(row => {
-        if (row && typeof row === 'object') {
-          Object.keys(row).forEach(key => {
-            if (!knownKeys.has(key)) {
-              knownKeys.add(key);
-              const friendlyName = key
-                .replace(/([A-Z])/g, ' $1')
-                .replace(/^./, str => str.toUpperCase())
-                .replace(/ID/g, 'ID')
-                .trim();
-              extraColumns.push({
-                key,
-                label: friendlyName
-              });
-            }
-          });
-        }
-      });
-    }
-
-    return [...baseColumns, ...extraColumns];
+    return baseColumns;
   }, [transactions]);
 
   const handleExportAllTransactions = () => {
@@ -6850,6 +6845,7 @@ const DailyVehicleTransactionForm = () => {
           fileName="Daily_Vehicle_Transactions"
           sheetName="Transactions"
           title="Customize Export Columns"
+          fixedSheetKeys={FIXED_EXPORT_KEYS}
         />
       </div>
     </div>

@@ -1,9 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import './TimeInput12Hour.css';
 
 const TimeInput12Hour = ({ name, value, onChange, placeholder = "--:--", className = "" }) => {
   const [timeInput, setTimeInput] = useState('');
   const [period, setPeriod] = useState('AM');
+  const [error, setError] = useState('');
+
+  // Tell the form the current value ('' = no valid time). Without this, an unfinished or cleared entry
+  // left the form holding the previous time.
+  // The last value this box sent; when the form echoes it back, the typed text is kept as is.
+  const lastEmitted = useRef(undefined);
+  const emitTime = (time24) => {
+    lastEmitted.current = time24;
+    if (onChange) onChange({ target: { name, value: time24 } });
+  };
 
   // Convert 24-hour format to 12-hour format for display
   const convertTo12Hour = (time24) => {
@@ -58,6 +68,10 @@ const TimeInput12Hour = ({ name, value, onChange, placeholder = "--:--", classNa
 
   // Initialize from value prop (24-hour format from backend)
   useEffect(() => {
+    // Our own change coming back from the form: keep what the user is typing.
+    if (lastEmitted.current !== undefined && (value || '') === lastEmitted.current) return;
+    lastEmitted.current = undefined;
+    setError('');
     if (value && value.trim() !== '') {
       const { hour: h, minute: m, period: p } = convertTo12Hour(value);
       if (h && m !== undefined) {
@@ -97,14 +111,7 @@ const TimeInput12Hour = ({ name, value, onChange, placeholder = "--:--", classNa
         if (hour >= 1 && hour <= 12 && minute >= 0 && minute <= 59) {
           const time24 = convertTo24Hour(h, m, newPeriod);
 
-          if (onChange) {
-            onChange({
-              target: {
-                name,
-                value: time24
-              }
-            });
-          }
+          emitTime(time24);
         }
       }
     }
@@ -202,28 +209,58 @@ const TimeInput12Hour = ({ name, value, onChange, placeholder = "--:--", classNa
       // Validate 12-hour format (1-12 hours, 0-59 minutes)
       if (hour >= 1 && hour <= 12 && minute >= 0 && minute <= 59) {
         const time24 = convertTo24Hour(hour.toString(), minute.toString().padStart(2, '0'), newPeriod);
-
-        if (onChange) {
-          onChange({
-            target: {
-              name,
-              value: time24
-            }
-          });
-        }
+        setError('');
+        emitTime(time24);
+        return;
       }
     }
+
+    // Not a complete, valid time (yet): don't let the form keep the previous value.
+    if (value) emitTime('');
+    if (!formattedValue) setError('');
+  };
+
+  // On leaving the box: "9" or "09" becomes 9:00; anything else that is not H:MM shows an error.
+  const handleBlur = () => {
+    const text = timeInput.trim();
+    if (!text) {
+      setError('');
+      if (value) emitTime('');
+      return;
+    }
+    const hourOnly = text.match(/^(\d{1,2}):?$/);
+    if (hourOnly) {
+      const hour = parseInt(hourOnly[1], 10);
+      if (hour >= 1 && hour <= 12) {
+        setTimeInput(`${hour}:00`);
+        setError('');
+        emitTime(convertTo24Hour(String(hour), '00', period));
+        return;
+      }
+    }
+    const match = text.match(/^(\d{1,2}):(\d{2})$/);
+    const hour = match ? parseInt(match[1], 10) : NaN;
+    const minute = match ? parseInt(match[2], 10) : NaN;
+    if (match && hour >= 1 && hour <= 12 && minute >= 0 && minute <= 59) {
+      setError('');
+      return;
+    }
+    setError('Enter time as H:MM, e.g. 9:30');
+    if (value) emitTime('');
   };
 
 
   return (
-    <div className={`time-input-12hour ${className}`}>
+    <div className={`time-input-12hour ${error ? 'has-error' : ''} ${className}`}>
       <div className="time-input-container">
         <input
           type="text"
           className="time-display-input"
           value={timeInput}
           onChange={handleInputChange}
+          onBlur={handleBlur}
+          aria-invalid={!!error}
+          title={error || undefined}
           placeholder={placeholder}
           autoComplete="off"
         />
@@ -242,6 +279,7 @@ const TimeInput12Hour = ({ name, value, onChange, placeholder = "--:--", classNa
           <option value="PM">PM</option>
         </select>
       </div>
+      {error && <div className="time-input-error" role="alert">{error}</div>}
     </div>
   );
 };

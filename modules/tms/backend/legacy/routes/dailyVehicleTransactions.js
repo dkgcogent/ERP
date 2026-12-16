@@ -341,8 +341,10 @@ module.exports = (pool) => {
           -- Commercial Charges
           COALESCE(ft.TollExpenses, cc.toll, vc.toll) as TollExpenses,
           COALESCE(ft.ParkingCharges, cc.parking, vc.parking) as ParkingCharges,
-          COALESCE(ft.LoadingCharges, cc.fixed_charges_loading, vc.fixed_charges_loading) as LoadingCharges,
-          COALESCE(ft.UnloadingCharges, cc.fixed_charges_unloading, vc.fixed_charges_unloading) as UnloadingCharges,
+          -- The Fixed form has no Loading/Unloading fields: show only what was saved on the trip,
+          -- not the commercial's standard rate (that looked like a charge on the trip).
+          ft.LoadingCharges as LoadingCharges,
+          ft.UnloadingCharges as UnloadingCharges,
           COALESCE(ft.HandlingCharges, cc.handling_charges, vc.handling_charges) as HandlingCharges,
 
           -- Handle multiple vehicles display
