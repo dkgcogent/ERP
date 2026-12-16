@@ -48,6 +48,42 @@ export function installTmsAuthBridge() {
     }
     return originalFetch(input, init);
   };
+
+  // 4. download links (<a href="/api/tms/export/..." download>). A plain link cannot send the token, so the
+  //    server answered 401 and the browser showed "File wasn't available on site". Fetch it with the token instead.
+  document.addEventListener('click', (e) => {
+    const link = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
+    if (!link || !isTmsApi(link.href)) return;
+    e.preventDefault();
+    void downloadWithToken(link.href, link.getAttribute('download') || '');
+  }, true);
+}
+
+async function downloadWithToken(url: string, suggestedName: string) {
+  try {
+    const res = await window.fetch(url); // goes through the fetch wrapper above, which adds the token
+    if (!res.ok) {
+      const msg = res.status === 401 || res.status === 403
+        ? 'You do not have permission to download this file.'
+        : `Download failed (error ${res.status}). Please try again.`;
+      window.alert(msg);
+      return;
+    }
+    const blob = await res.blob();
+    const fromHeader = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(res.headers.get('Content-Disposition') || '')?.[1];
+    const name = suggestedName || (fromHeader ? decodeURIComponent(fromHeader) : 'download');
+    const objectUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = objectUrl; // a blob: link, so the click handler above ignores it
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000); // revoking right away can cancel the download
+  } catch (err) {
+    console.error('TMS download failed:', err);
+    window.alert('Download failed. Please check your connection and try again.');
+  }
 }
 
 installTmsAuthBridge();
