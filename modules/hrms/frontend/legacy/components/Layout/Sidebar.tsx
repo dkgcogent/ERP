@@ -233,53 +233,12 @@ const Sidebar: React.FC<SidebarProps> = ({ open = true, onToggle }) => {
           alignItems: 'center',
           justifyContent: 'space-between',
           borderBottom: '1px solid #f1f5f9',
-          minHeight: 56,
+          minHeight: 52,
         }}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
-          <Box
-            sx={{
-              width: 32,
-              height: 32,
-              borderRadius: '8px',
-              background: 'linear-gradient(135deg, #3b6ef0 0%, #1f4fd1 100%)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'white',
-              boxShadow: 'inset 3px 0 0 #1f4fd1',
-              fontWeight: 800,
-              fontSize: '0.9rem',
-              letterSpacing: '-0.5px',
-            }}
-          >
-            D
-          </Box>
-          <Box>
-            <Typography
-              variant="subtitle1"
-              sx={{
-                fontWeight: 700,
-                fontSize: '0.95rem',
-                color: '#0f172a',
-                lineHeight: 1.1,
-                letterSpacing: '-0.2px',
-              }}
-            >
-              DKG HRMS
-            </Typography>
-            <Typography
-              variant="caption"
-              sx={{
-                fontSize: '0.68rem',
-                color: '#64748b',
-                fontWeight: 500,
-              }}
-            >
-              Human Resources
-            </Typography>
-          </Box>
-        </Box>
+        <Typography sx={{ fontWeight: 800, fontSize: '1.15rem', color: '#1f4fd1', letterSpacing: '-0.3px', pl: 0.5 }}>
+          HRMS
+        </Typography>
 
         {onToggle && (
           <Tooltip title="Collapse Sidebar">

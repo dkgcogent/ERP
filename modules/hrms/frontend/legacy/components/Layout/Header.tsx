@@ -239,7 +239,7 @@ const Header: React.FC<HeaderProps> = ({ onToggleSidebar, sidebarOpen = true }) 
             component="div"
             sx={{
               color: 'text.primary',
-              mb: 0.5,
+              mb: getPageTitle() === 'HRMS' ? 0 : 0.5,
               fontWeight: 700,
               background: 'linear-gradient(135deg, #1f4fd1 0%, #17398f 100%)',
               backgroundClip: 'text',
@@ -247,7 +247,7 @@ const Header: React.FC<HeaderProps> = ({ onToggleSidebar, sidebarOpen = true }) 
               WebkitTextFillColor: 'transparent',
             }}
           >
-            {getPageTitle()}
+            {getPageTitle() === 'HRMS' ? null : getPageTitle()}
           </Typography>
           <Breadcrumbs
             separator={<NavigateNextIcon fontSize="small" sx={{ color: 'text.secondary' }} />}
