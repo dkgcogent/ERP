@@ -1,9 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { customerAPI, locationAPI, employeeAPI, apiHelpers } from '../services/api';
 import DataTable from '../components/DataTable';
 
 import AddressForm from '../components/AddressForm';
 import ValidatedInput from '../components/ValidatedInput';
+import FormWizard from '../components/FormWizard';
+import '../components/ListToolbar.css';
+import { CalendarRange, Search, RotateCcw, FileSpreadsheet } from 'lucide-react';
 import DocumentUpload from '../components/DocumentUpload';
 import ValidationErrorModal from '../components/ValidationErrorModal';
 import PDFPreviewModal from '../components/PDFPreviewModal';
@@ -23,6 +26,27 @@ const formatDateForInput = (dateString) => {
   const date = new Date(dateString);
   if (isNaN(date.getTime())) return '';
   return date.toISOString().split('T')[0]; // Returns YYYY-MM-DD format
+};
+
+// Wizard steps, built from the form's existing sections (in order). `sections` = how many blocks each step holds.
+const CUSTOMER_STEPS = [
+  { title: 'Basic information', description: 'Customer identity and the services you provide.', sections: 1 , icon: 'building' },
+  { title: 'Agreement & terms', description: 'Agreement, bank guarantee and their documents.', sections: 1 , icon: 'handshake' },
+  { title: 'Purchase order', description: 'PO number, value, dates and PO document.', sections: 1 , icon: 'receipt' },
+  { title: 'MIS & reports', description: 'Reporting format and frequency.', sections: 1 , icon: 'chart' },
+  { title: 'Contacts', description: 'Primary contact, address and additional contacts.', sections: 2 , icon: 'users' },
+  { title: 'Cogent contact', description: 'Internal owners for this customer.', sections: 1 , icon: 'headset' },
+];
+
+// Which step each validation key belongs to (keys come from validateForm).
+const customerStepOfField = (key) => {
+  if (/^(Name|MasterCustomerName|TypeOfServices|ServiceCode|CustomerCode)$/.test(key)) return 0;
+  if (/^(Agreement|BG)/.test(key)) return 1;
+  if (/^PO/.test(key)) return 2;
+  if (/^MIS/.test(key)) return 3;
+  if (/^(PrimaryContact|customer_|AdditionalContacts)/.test(key)) return 4;
+  if (/^CustomerCogentContact/.test(key)) return 5;
+  return undefined; // unknown: FormWizard finds it in the rendered steps
 };
 
 const CustomerForm = () => {
@@ -188,6 +212,9 @@ const CustomerForm = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingCustomer, setEditingCustomer] = useState(null);
   const [errors, setErrors] = useState({});
+  // Wizard: latest validation result (state updates are async) + submit gate supplied by FormWizard.
+  const lastErrorsRef = useRef({});
+  const wizardGate = useRef(null);
 
   // Track files marked for deletion (will be deleted on form submit)
   const [filesToDelete, setFilesToDelete] = useState([]);
@@ -1268,6 +1295,7 @@ const CustomerForm = () => {
       newErrors['CustomerCogentContact[MobileNo]'] = 'Mobile number must be 10 digits starting with 6-9';
     }
 
+    lastErrorsRef.current = newErrors;
     setErrors(newErrors);
 
 
@@ -2290,8 +2318,24 @@ const CustomerForm = () => {
       </div>
 
       <div className="customer-form">
-        <form onSubmit={handleSubmit} noValidate>
-          <div className="form-sections">
+        <form
+          onSubmit={(e) => {
+            // The wizard validates every step first and jumps to the first error; only then does the
+            // existing submit handler run (unchanged payload and behaviour).
+            if (wizardGate.current && wizardGate.current(e) === false) return;
+            handleSubmit(e);
+          }}
+          noValidate
+        >
+          <FormWizard
+            steps={CUSTOMER_STEPS}
+            validate={() => { validateForm(); return lastErrorsRef.current; }}
+            stepOfField={customerStepOfField}
+            submitLabel={editingCustomer ? 'Update Customer' : 'Add Customer'}
+            isSubmitting={isSubmitting}
+            onSubmitClick={wizardGate}
+            resetKey={editingCustomer?.CustomerID ?? 'new'}
+          >
             {/* Section 1: Basic Information */}
             <div className="form-section">
               <h4>📋 Basic Information</h4>
@@ -2779,117 +2823,33 @@ const CustomerForm = () => {
                 {renderFormField('Mobile No.', 'CustomerCogentContact[MobileNo]', 'text', { placeholder: 'e.g., 9876543210' })}
               </div>
             </div>
-          </div>
-
-          <div className="form-actions">
-            <button type="submit" disabled={isSubmitting} className="submit-btn">
-              {isSubmitting ? 'Processing...' : editingCustomer ? 'Update Customer' : 'Add Customer'}
-            </button>
-          </div>
+          </FormWizard>
         </form>
       </div>
 
-      {/* Export Button - Above DataTable */}
-      <div style={{
-        display: 'flex',
-        justifyContent: 'flex-end',
-        marginBottom: '15px',
-        paddingRight: '10px'
-      }}>
-        <button
-          onClick={handleExportCustomers}
-          style={{
-            backgroundColor: '#007bff',
-            color: 'white',
-            border: 'none',
-            padding: '10px 20px',
-            borderRadius: '6px',
-            cursor: 'pointer',
-            fontSize: '14px',
-            fontWeight: '500',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            boxShadow: '0 2px 4px rgba(0,123,255,0.3)',
-            transition: 'all 0.2s ease'
-          }}
-          onMouseOver={(e) => {
-            e.target.style.backgroundColor = '#0056b3';
-            e.target.style.transform = 'translateY(-1px)';
-          }}
-          onMouseOut={(e) => {
-            e.target.style.backgroundColor = '#007bff';
-            e.target.style.transform = 'translateY(0)';
-          }}
-          title="Export All Customers to Excel"
-        >
-          📊 Export to Excel
-        </button>
-      </div>
-
-      {/* Date Range Filter */}
-      <div style={{ display: 'flex', gap: '15px', alignItems: 'center', marginBottom: '15px', padding: '15px', backgroundColor: '#f8f9fa', borderRadius: '8px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <label style={{ fontWeight: 'bold', minWidth: '80px' }}>From Date:</label>
-          <input
-            type="date"
-            value={dateFilter.fromDate}
-            onChange={(e) => setDateFilter(prev => ({ ...prev, fromDate: e.target.value }))}
-            style={{
-              padding: '8px',
-              border: '1px solid #ddd',
-              borderRadius: '4px',
-              fontSize: '14px'
-            }}
-          />
+      {/* List toolbar: date filter + export (same handlers as before) */}
+      <div className="list-toolbar">
+        <div className="list-toolbar__filters">
+          <span className="list-toolbar__label"><CalendarRange size={16} strokeWidth={1.9} /> Created between</span>
+          <label className="list-toolbar__field">
+            <span>From</span>
+            <input type="date" value={dateFilter.fromDate} onChange={(e) => setDateFilter(prev => ({ ...prev, fromDate: e.target.value }))} />
+          </label>
+          <span className="list-toolbar__sep" aria-hidden="true">–</span>
+          <label className="list-toolbar__field">
+            <span>To</span>
+            <input type="date" value={dateFilter.toDate} onChange={(e) => setDateFilter(prev => ({ ...prev, toDate: e.target.value }))} />
+          </label>
+          <button type="button" className="tb-btn tb-btn--primary" onClick={handleDateFilterApply}><Search size={15} strokeWidth={2} /> Apply</button>
+          <button type="button" className="tb-btn tb-btn--ghost" onClick={handleDateFilterClear}><RotateCcw size={15} strokeWidth={2} /> Clear</button>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <label style={{ fontWeight: 'bold', minWidth: '70px' }}>To Date:</label>
-          <input
-            type="date"
-            value={dateFilter.toDate}
-            onChange={(e) => setDateFilter(prev => ({ ...prev, toDate: e.target.value }))}
-            style={{
-              padding: '8px',
-              border: '1px solid #ddd',
-              borderRadius: '4px',
-              fontSize: '14px'
-            }}
-          />
-        </div>
-        <button
-          onClick={handleDateFilterApply}
-          style={{
-            backgroundColor: '#007bff',
-            color: 'white',
-            border: 'none',
-            padding: '8px 16px',
-            borderRadius: '4px',
-            cursor: 'pointer',
-            fontSize: '14px',
-            fontWeight: 'bold'
-          }}
-        >
-          🔍 Filter
-        </button>
-        <button
-          onClick={handleDateFilterClear}
-          style={{
-            backgroundColor: '#6c757d',
-            color: 'white',
-            border: 'none',
-            padding: '8px 16px',
-            borderRadius: '4px',
-            cursor: 'pointer',
-            fontSize: '14px'
-          }}
-        >
-          🗑️ Clear
+        <button type="button" className="tb-btn tb-btn--outline" onClick={handleExportCustomers} title="Export All Customers to Excel">
+          <FileSpreadsheet size={16} strokeWidth={1.9} /> Export to Excel
         </button>
       </div>
 
       <DataTable
-        title="📋 Customer List"
+        title="Customer List"
         data={customers}
         columns={customerColumns}
         onEdit={handleEdit}

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import FormWizard from '../components/FormWizard';
 import { driverAPI, vendorAPI, apiHelpers } from '../services/api';
 import DataTable from '../components/DataTable';
 import Dropdown from '../components/Dropdown';
@@ -22,6 +23,12 @@ const formatDateForInput = (dateString) => {
 };
 
 const DriverForm = () => {
+  const [driverUsers, setDriverUsers] = useState([]);
+  useEffect(() => {
+    driverAPI.getRoleUsers()
+      .then((r) => setDriverUsers(r.data?.data || []))
+      .catch(() => setDriverUsers([]));
+  }, []);
   // Global validation system - simplified to avoid errors
   const [showErrorModal, setShowErrorModal] = useState(false);
   const [errorSummary, setErrorSummary] = useState(null);
@@ -883,6 +890,7 @@ const DriverForm = () => {
       <div className="form-layout-card">
         <form onSubmit={handleSubmit} className="form-content">
           {/* Section 1: Basic Information */}
+          <FormWizard steps={[{ title: 'Basic information', description: 'Driver identity, contact numbers and photo.', sections: 1, icon: 'users' }, { title: 'Licence & medical', description: 'Licence number, validity and medical date.', sections: 1, icon: 'doc' }, { title: 'Address', description: 'Where the driver lives.', sections: 1, icon: 'building' }]} submitLabel={editingDriver ? 'Update Driver' : 'Add Driver'} isSubmitting={isSubmitting} resetKey={editingDriver?.DriverID ?? 'new'}>
           <div className="form-section">
             <h4>👤 Basic Information</h4>
             <div className="form-fields-grid">
@@ -976,15 +984,32 @@ const DriverForm = () => {
                   <label className="form-field-label">
                     Driver Name <span className="required-indicator">*</span>
                   </label>
-                  <input
-                    type="text"
+                  <select
                     name="DriverName"
                     value={driverData.DriverName}
-                    onChange={handleInputChange}
-                    placeholder="Enter driver name"
+                    onChange={(e) => {
+                      handleInputChange(e);
+                      const u = driverUsers.find((x) => x.full_name === e.target.value);
+                      if (u?.mobile && !driverData.DriverMobileNo) {
+                        handleInputChange({ target: { name: 'DriverMobileNo', value: u.mobile } });
+                      }
+                    }}
                     required
                     className={`form-input ${errors.DriverName ? 'error' : ''}`}
-                  />
+                  >
+                    <option value="">Select driver (users with TMS_DRIVER role)</option>
+                    {driverData.DriverName && !driverUsers.some((u) => u.full_name === driverData.DriverName) && (
+                      <option value={driverData.DriverName}>{driverData.DriverName}</option>
+                    )}
+                    {driverUsers.map((u) => (
+                      <option key={u.id} value={u.full_name}>{u.full_name} ({u.email})</option>
+                    ))}
+                  </select>
+                  {driverUsers.length === 0 && (
+                    <div className="form-field-hint" style={{ fontSize: 12, color: '#6b7280', marginTop: 4 }}>
+                      No users with the TMS_DRIVER role. Give a user that role in Users &amp; access first.
+                    </div>
+                  )}
                   {errors.DriverName && <div className="form-field-error">{errors.DriverName}</div>}
                 </div>
               )}
@@ -1125,11 +1150,7 @@ const DriverForm = () => {
           </div>
 
           {/* Form Actions */}
-          <div className="form-actions">
-            <button type="submit" disabled={isSubmitting} className="submit-btn">
-              {isSubmitting ? 'Processing...' : editingDriver ? 'Update Driver' : 'Add Driver'}
-            </button>
-          </div>
+          </FormWizard>
         </form>
       </div>
 

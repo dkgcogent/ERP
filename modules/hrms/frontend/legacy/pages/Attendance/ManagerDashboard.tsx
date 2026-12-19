@@ -3,7 +3,6 @@ import React, { useEffect, useState } from 'react';
 import {
   Box,
   Typography,
-  Grid,
   Card,
   CardContent,
   Paper,
@@ -24,6 +23,7 @@ import {
   alpha,
   Divider,
 } from '@mui/material';
+import Grid from '../../components/Common/CompatGrid';
 import {
   Schedule as ScheduleIcon,
   EditCalendar as EditCalendarIcon,
@@ -320,7 +320,7 @@ const ManagerDashboard: React.FC = () => {
                                   height: 28,
                                   fontSize: '0.75rem',
                                   fontWeight: 700,
-                                  backgroundColor: '#6366f1',
+                                  backgroundColor: '#3b6ef0',
                                   color: 'white',
                                 }}
                               >

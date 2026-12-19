@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { goToFirstError, countByStep, mapServerError, clearAllFieldErrors, type FieldError } from '@/lib/formErrorNav';
 import {
   Box,
   Paper,
   Typography,
   TextField,
   Button,
-  Grid as MuiGrid,
   FormControl,
   InputLabel,
   Select,
@@ -20,7 +20,6 @@ import {
   SelectChangeEvent,
   Alert,
   Snackbar,
-  GridProps,
   Table,
   TableBody,
   TableCell,
@@ -32,6 +31,7 @@ import {
   CircularProgress,
   InputAdornment,
 } from '@mui/material';
+import Grid from '../../components/Common/CompatGrid';
 import {
   Save as SaveIcon,
   Cancel as CancelIcon,
@@ -95,20 +95,14 @@ const initialEmployeeState: Employee = {
   emergencyContactRelation: '',
 };
 
-// Create a Grid component that always includes component="div" for Grid items
-const Grid = (props: GridProps & {
-  item?: boolean;
-  xs?: number | boolean;
-  sm?: number | boolean;
-  md?: number | boolean;
-  lg?: number | boolean;
-  xl?: number | boolean;
-}) => {
-  if (props.item) {
-    return <MuiGrid component="div" {...props} />;
-  }
-  return <MuiGrid {...props} />;
-};
+
+// Consistent section header used inside the form tabs.
+const SectionTitle = ({ title, subtitle, first }: { title: string; subtitle?: string; first?: boolean }) => (
+  <Box sx={{ mt: first ? 0 : 1, mb: 0.5, pb: 1, borderBottom: "1px solid", borderColor: "divider" }}>
+    <Typography sx={{ fontSize: 15, fontWeight: 600, color: "text.primary" }}>{title}</Typography>
+    {subtitle && <Typography sx={{ fontSize: 12.5, color: "text.secondary", mt: 0.25 }}>{subtitle}</Typography>}
+  </Box>
+);
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -132,6 +126,26 @@ function TabPanel(props: TabPanelProps) {
     </div>
   );
 }
+
+// Fields the server may name in an error message, mapped to their tab.
+const SERVER_FIELDS: Array<Pick<FieldError, 'field' | 'label' | 'step'>> = [
+  { field: 'email', label: 'Email', step: 0 },
+  { field: 'workEmail', label: 'Work Email', step: 0 },
+  { field: 'mobile', label: 'Mobile', step: 0 },
+  { field: 'employeeId', label: 'Employee ID', step: 1 },
+  { field: 'accountNumber', label: 'Account Number', step: 2 },
+  { field: 'ifscCode', label: 'IFSC', step: 2 },
+];
+
+// Tab title with a red error-count badge.
+const TabLabel = ({ text, count }: { text: string; count?: number }) => (
+  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+    {text}
+    {count ? (
+      <span aria-label={`${count} error${count > 1 ? 's' : ''}`} style={{ minWidth: 20, height: 20, padding: '0 6px', borderRadius: 999, background: '#dc2626', color: '#fff', fontSize: 11, fontWeight: 700, display: 'inline-grid', placeItems: 'center' }}>{count}</span>
+    ) : null}
+  </span>
+);
 
 const EmployeeForm: React.FC = () => {
   const navigate = useNavigate();
@@ -895,67 +909,70 @@ const EmployeeForm: React.FC = () => {
     }
   };
 
+  // Each rule carries its field, label and tab so the error navigator can jump straight to it.
+  const fe = (step: number, field: string, label: string, message: string): FieldError => ({ step, field, label, message });
+
   const validatePersonalStep = () => {
-    const errors: string[] = [];
-    if (!employee.firstName?.trim()) errors.push('First Name is required');
-    if (!employee.lastName?.trim()) errors.push('Last Name is required');
-    if (!employee.email?.trim()) errors.push('Email is required');
-    if (!employee.mobile?.trim()) errors.push('Mobile number is required');
-    if (!employee.dateOfBirth) errors.push('Date of Birth is required');
-    if (!employee.gender) errors.push('Gender is required');
-    if (!employee.address?.trim()) errors.push('Address is required');
-    if (!employee.city?.trim()) errors.push('City is required');
-    if (!employee.state?.trim()) errors.push('State is required');
-    if (!employee.pincode?.trim()) errors.push('Pincode is required');
+    const errors: FieldError[] = [];
+    if (!employee.firstName?.trim()) errors.push(fe(0, 'firstName', 'First Name', 'First Name is required'));
+    if (!employee.lastName?.trim()) errors.push(fe(0, 'lastName', 'Last Name', 'Last Name is required'));
+    if (!employee.email?.trim()) errors.push(fe(0, 'email', 'Email', 'Email is required'));
+    if (!employee.mobile?.trim()) errors.push(fe(0, 'mobile', 'Mobile Number', 'Mobile number is required'));
+    if (!employee.dateOfBirth) errors.push(fe(0, 'dateOfBirth', 'Date of Birth', 'Date of Birth is required'));
+    if (!employee.gender) errors.push(fe(0, 'gender', 'Gender', 'Gender is required'));
+    if (!employee.address?.trim()) errors.push(fe(0, 'address', 'Address', 'Address is required'));
+    if (!employee.city?.trim()) errors.push(fe(0, 'city', 'City', 'City is required'));
+    if (!employee.state?.trim()) errors.push(fe(0, 'state', 'State', 'State is required'));
+    if (!employee.pincode?.trim()) errors.push(fe(0, 'pincode', 'Pincode', 'Pincode is required'));
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (employee.email && !emailRegex.test(employee.email)) {
-      errors.push('Please enter a valid email address');
+      errors.push(fe(0, 'email', 'Email', 'Please enter a valid email address'));
     }
     if (employee.workEmail && !emailRegex.test(employee.workEmail)) {
-      errors.push('Please enter a valid work email address');
+      errors.push(fe(0, 'workEmail', 'Work Email', 'Please enter a valid work email address'));
     }
     const mobileRegex = /^[0-9]{10}$/;
     if (employee.mobile && !mobileRegex.test(employee.mobile)) {
-      errors.push('Please enter a valid 10-digit mobile number');
+      errors.push(fe(0, 'mobile', 'Mobile Number', 'Please enter a valid 10-digit mobile number'));
     }
     if (employee.alternateNumber && !mobileRegex.test(employee.alternateNumber)) {
-      errors.push('Please enter a valid 10-digit alternate number');
+      errors.push(fe(0, 'alternateNumber', 'Alternate Number', 'Please enter a valid 10-digit alternate number'));
     }
     if (employee.emergencyContactNumber && !mobileRegex.test(employee.emergencyContactNumber)) {
-      errors.push('Please enter a valid 10-digit emergency contact number');
+      errors.push(fe(0, 'emergencyContactNumber', 'Emergency Contact Number', 'Please enter a valid 10-digit emergency contact number'));
     }
     return errors;
   };
 
   const validateOfficialStep = () => {
-    const errors: string[] = [];
-    if (!employee.manpowerTypeId) errors.push('Manpower Type is required');
-    if (!employee.departmentId) errors.push('Department is required');
-    if (!employee.designationId || employee.designationId === 0) errors.push('Designation is required');
-    if (!employee.joiningDate) errors.push('Joining Date is required');
-    if (!employee.workLocationId) errors.push('Work Location is required');
-    if (!employee.shiftId) errors.push('Shift is required');
+    const errors: FieldError[] = [];
+    if (!employee.manpowerTypeId) errors.push(fe(1, 'manpowerTypeId', 'Manpower Type', 'Manpower Type is required'));
+    if (!employee.departmentId) errors.push(fe(1, 'departmentId', 'Department', 'Department is required'));
+    if (!employee.designationId || employee.designationId === 0) errors.push(fe(1, 'designationId', 'Designation', 'Designation is required'));
+    if (!employee.joiningDate) errors.push(fe(1, 'joiningDate', 'Joining Date', 'Joining Date is required'));
+    if (!employee.workLocationId) errors.push(fe(1, 'workLocationId', 'Work Location', 'Work Location is required'));
+    if (!employee.shiftId) errors.push(fe(1, 'shiftId', 'Shift', 'Shift is required'));
     return errors;
   };
 
   const validateBankStep = () => {
-    const errors: string[] = [];
+    const errors: FieldError[] = [];
     if (employee.accountNumber && employee.accountNumber.trim()) {
       if (!employee.bankId) {
-        errors.push('Bank is required when account number is provided');
+        errors.push(fe(2, 'bankId', 'Bank', 'Bank is required when account number is provided'));
       }
       if (!employee.paymentModeId) {
-        errors.push('Payment Mode is required when account number is provided');
+        errors.push(fe(2, 'paymentModeId', 'Payment Mode', 'Payment Mode is required when account number is provided'));
       }
       const accountRegex = /^[0-9]{9,18}$/;
       if (!accountRegex.test(employee.accountNumber)) {
-        errors.push('Account number should be 9-18 digits');
+        errors.push(fe(2, 'accountNumber', 'Account Number', 'Account number should be 9-18 digits'));
       }
     }
     if (employee.ifscCode && employee.ifscCode.trim()) {
       const ifscRegex = /^[A-Z]{4}0[A-Z0-9]{6}$/;
       if (employee.ifscCode.length !== 11 || !ifscRegex.test(employee.ifscCode)) {
-        errors.push('IFSC Code must be exactly 11 characters (e.g. SBIN0001234)');
+        errors.push(fe(2, 'ifscCode', 'IFSC Code', 'IFSC Code must be exactly 11 characters (e.g. SBIN0001234)'));
       }
     }
     return errors;
@@ -974,7 +991,7 @@ const EmployeeForm: React.FC = () => {
   };
 
   const validateDocumentsStep = () => {
-    const errors: string[] = [];
+    const errors: FieldError[] = [];
     const activeMandatoryDocTypes = documentTypes.filter(
       dt => isDocMandatory(dt) && dt.isActive !== false && dt.is_active !== false
     );
@@ -984,7 +1001,7 @@ const EmployeeForm: React.FC = () => {
       const isUploaded = isEdit && uploadedDocuments.some(doc => String(doc.documentTypeId) === String(dt.id));
 
       if (!isStaged && !isUploaded) {
-        errors.push(`Document "${dt.name}" is marked as mandatory in Masters and must be attached.`);
+        errors.push(fe(3, `doc-${dt.id}`, String(dt.name), `Document "${dt.name}" is marked as mandatory in Masters and must be attached.`));
       }
     });
 
@@ -1008,6 +1025,12 @@ const EmployeeForm: React.FC = () => {
       default: return [];
     }
   };
+
+  // Live per-tab error counts, shown after the first submit attempt and cleared as fields are fixed.
+  const [submitAttempted, setSubmitAttempted] = useState(false);
+  const liveErrors = submitAttempted ? validateForm() : [];
+  const tabErrorCounts = countByStep(liveErrors);
+  useEffect(() => { if (submitAttempted && liveErrors.length === 0) clearAllFieldErrors(); }, [submitAttempted, liveErrors.length]);
 
   const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
     setActiveTab(newValue);
@@ -1075,27 +1098,22 @@ const EmployeeForm: React.FC = () => {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    const validationErrors = validateForm();
+    const fieldErrors = validateForm(); // same rules as before, now keyed by field + tab
     const masterDataErrors = validateMasterDataExists();
+    setSubmitAttempted(true);
 
-    const allErrors = [...validationErrors, ...masterDataErrors];
+    const allErrors = [...fieldErrors.map((e) => e.message), ...masterDataErrors];
 
     if (allErrors.length > 0) {
       setSnackbar({
         open: true,
-        message: 'Please fix the following errors:\n' + allErrors.join('\n'),
+        message: fieldErrors.length
+          ? `${allErrors.length} field${allErrors.length > 1 ? 's need' : ' needs'} attention. Taking you to the first one.`
+          : 'Please fix the following errors:\n' + allErrors.join('\n'),
         severity: 'error'
       });
-      // Auto-switch to tab containing error
-      if (validatePersonalStep().length > 0) {
-        setActiveTab(0);
-      } else if (validateOfficialStep().length > 0) {
-        setActiveTab(1);
-      } else if (validateBankStep().length > 0) {
-        setActiveTab(2);
-      } else if (validateDocumentsStep().length > 0) {
-        setActiveTab(3);
-      }
+      // Jump to the tab of the first invalid field, scroll to it, focus it and show the message under it.
+      void goToFirstError(fieldErrors, { setStep: setActiveTab, currentStep: activeTab });
       return;
     }
 
@@ -1187,6 +1205,9 @@ const EmployeeForm: React.FC = () => {
       console.error('Error response data:', error?.response?.data);
       console.error('Error response status:', error?.response?.status);
       const errorMessage = error?.response?.data?.message || 'Error saving employee. Please try again.';
+      // Field-specific server errors (e.g. "Email already exists"): go to that field. Otherwise form-level only.
+      const serverField = mapServerError(errorMessage, SERVER_FIELDS);
+      if (serverField) void goToFirstError([serverField], { setStep: setActiveTab, currentStep: activeTab });
       setSnackbar({ open: true, message: errorMessage, severity: 'error' });
     } finally {
       setLoading(false);
@@ -1236,29 +1257,34 @@ const EmployeeForm: React.FC = () => {
           </Box>
         )}
       </Box>
-      <Paper elevation={2}>
+      <Paper elevation={0} sx={{ border: "1px solid", borderColor: "divider", borderRadius: 2, overflow: "hidden" }}>
         <Tabs
           value={activeTab}
           onChange={handleTabChange}
-          sx={{ borderBottom: 1, borderColor: 'divider' }}
+          variant="scrollable"
+          scrollButtons="auto"
+          sx={{
+            px: 2, borderBottom: 1, borderColor: "divider", bgcolor: "grey.50",
+            "& .MuiTab-root": { textTransform: "none", fontWeight: 600, fontSize: 14, minHeight: 52 },
+          }}
         >
-          <Tab label="Personal Information" />
-          <Tab label="Official Information" />
-          <Tab label="Bank & Payment" />
-          <Tab label="Documents & Qualifications" />
+          <Tab label={<TabLabel text="Personal Information" count={tabErrorCounts[0]} />} sx={tabErrorCounts[0] ? { color: '#dc2626' } : undefined} />
+          <Tab label={<TabLabel text="Official Information" count={tabErrorCounts[1]} />} sx={tabErrorCounts[1] ? { color: '#dc2626' } : undefined} />
+          <Tab label={<TabLabel text="Bank & Payment" count={tabErrorCounts[2]} />} sx={tabErrorCounts[2] ? { color: '#dc2626' } : undefined} />
+          <Tab label={<TabLabel text="Documents & Qualifications" count={tabErrorCounts[3]} />} sx={tabErrorCounts[3] ? { color: '#dc2626' } : undefined} />
         </Tabs>
         <form onSubmit={handleSubmit}>
           <TabPanel value={activeTab} index={0}>
             <Grid container spacing={3}>
               {/* Profile Picture Section */}
               <Grid component="div" item xs={12}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, mb: 3 }}>
+                <Box sx={{ display: "flex", alignItems: "center", gap: 3, p: 2, border: "1px dashed", borderColor: "divider", borderRadius: 2, bgcolor: "grey.50" }}>
                   <Box sx={{ position: 'relative' }}>
                     <Avatar
                       src={photoPreview || (typeof employee.photoPath === 'string' && employee.photoPath
                         ? getPublicUrl(employee.photoPath)
                         : undefined)}
-                      sx={{ width: 120, height: 120, border: '3px solid #e0e0e0' }}
+                      sx={{ width: 96, height: 96, border: "3px solid #fff", boxShadow: 1, bgcolor: "grey.200" }}
                     >
                       {!photoPreview && !employee.photoPath && (
                         <Typography variant="h4" color="text.secondary">
@@ -1287,7 +1313,7 @@ const EmployeeForm: React.FC = () => {
                     </IconButton>
                   </Box>
                   <Box>
-                    <Typography variant="h6" gutterBottom>Profile Picture</Typography>
+                    <Typography sx={{ fontSize: 15, fontWeight: 600, mb: 0.5 }}>Profile photo</Typography>
                     <Typography variant="body2" color="text.secondary">
                       Upload a clear photo of the employee. Supported formats: JPEG, PNG, JPG. Max size: 2MB.
                     </Typography>
@@ -1300,6 +1326,9 @@ const EmployeeForm: React.FC = () => {
                 </Box>
               </Grid>
 
+              <Grid item xs={12}>
+                <SectionTitle first title="Basic details" subtitle="Legal name, gender and date of birth as per ID proof" />
+              </Grid>
               <Grid component="div" item xs={12} md={4}>
                 <TextField fullWidth label="First Name" required value={employee.firstName} onChange={handleInputChange('firstName')} />
               </Grid>
@@ -1388,10 +1417,13 @@ const EmployeeForm: React.FC = () => {
                   />
                 </LocalizationProvider>
               </Grid>
+              <Grid item xs={12}>
+                <SectionTitle title="Contact & address" />
+              </Grid>
               <Grid item xs={12} md={4}>
                 <TextField
                   fullWidth
-                  label="Mobile Number *"
+                  label="Mobile Number"
                   required
                   value={employee.mobile || ''}
                   onChange={handleMobileChange('mobile')}
@@ -1400,10 +1432,10 @@ const EmployeeForm: React.FC = () => {
                   helperText={employee.mobile && employee.mobile.length > 0 && employee.mobile.length !== 10 ? 'Mobile number must be 10 digits' : ''}
                 />
               </Grid>
-              <Grid item xs={12} md={6}>
+              <Grid item xs={12} md={4}>
                 <TextField fullWidth label="Email" type="email" value={employee.email || ''} onChange={handleInputChange('email')} />
               </Grid>
-              <Grid item xs={12} md={6}>
+              <Grid item xs={12} md={4}>
                 <TextField fullWidth label="Work Email" type="email" value={employee.workEmail || ''} onChange={handleInputChange('workEmail')} />
               </Grid>
               <Grid item xs={12} md={12}>
@@ -1435,11 +1467,10 @@ const EmployeeForm: React.FC = () => {
 
               {/* Enhanced Profile Fields */}
               <Grid item xs={12} md={12}>
-                <Typography variant="h6" gutterBottom sx={{ mt: 2 }}>Profile Information</Typography>
-                <Divider sx={{ mb: 2 }} />
+                <SectionTitle title="Additional information" />
               </Grid>
 
-              <Grid item xs={12} md={6}>
+              <Grid item xs={12} md={4}>
                 <TextField
                   fullWidth
                   label="Alternate Number"
@@ -1450,7 +1481,7 @@ const EmployeeForm: React.FC = () => {
                   helperText={employee.alternateNumber && employee.alternateNumber.length > 0 && employee.alternateNumber.length !== 10 ? 'Alternate number must be 10 digits' : ''}
                 />
               </Grid>
-              <Grid item xs={12} md={6}>
+              <Grid item xs={12} md={4}>
                 <FormControl fullWidth>
                   <InputLabel>Marital Status</InputLabel>
                   <Select
@@ -1465,13 +1496,12 @@ const EmployeeForm: React.FC = () => {
                   </Select>
                 </FormControl>
               </Grid>
-              <Grid item xs={12} md={6}>
+              <Grid item xs={12} md={4}>
                 <TextField fullWidth label="Blood Group" value={employee.bloodGroup || ''} onChange={handleInputChange('bloodGroup')} />
               </Grid>
 
               <Grid item xs={12} md={12}>
-                <Typography variant="h6" gutterBottom sx={{ mt: 2 }}>Emergency Contact</Typography>
-                <Divider sx={{ mb: 2 }} />
+                <SectionTitle title="Emergency contact" subtitle="Person to reach in case of an emergency" />
               </Grid>
               <Grid item xs={12} md={4}>
                 <TextField fullWidth label="Emergency Contact Name" value={employee.emergencyContactName || ''} onChange={handleInputChange('emergencyContactName')} />

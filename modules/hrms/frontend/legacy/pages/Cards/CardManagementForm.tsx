@@ -24,7 +24,7 @@ const TabPanel = ({ children, value, index }: TabPanelProps) => (
 );
 
 const cardTemplateColors: Record<string, string> = {
-    STANDARD: '#6b7280', PREMIUM: '#7c3aed', EXECUTIVE: '#d97706', DIGITAL: '#0891b2'
+    STANDARD: '#6b7280', PREMIUM: '#1f4fd1', EXECUTIVE: '#d97706', DIGITAL: '#0891b2'
 };
 const visitingStatusColors: Record<string, 'default' | 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning'> = {
     REQUESTED: 'default', DESIGN_PENDING: 'warning', APPROVED: 'info', PRINTING: 'secondary',
@@ -142,7 +142,7 @@ const CardManagementForm: React.FC = () => {
     const summaryCards = [
         { label: 'ID Cards Issued', value: idCards.length, color: '#2563eb', bg: '#dbeafe', icon: <IdCardIcon /> },
         { label: 'Active ID Cards', value: idCards.filter(c => c.status === 'ACTIVE').length, color: '#059669', bg: '#d1fae5', icon: <CheckIcon /> },
-        { label: 'Visiting Card Requests', value: visitingCards.length, color: '#7c3aed', bg: '#ede9fe', icon: <VisitingCardIcon /> },
+        { label: 'Visiting Card Requests', value: visitingCards.length, color: '#1f4fd1', bg: '#ede9fe', icon: <VisitingCardIcon /> },
         { label: 'Cards Delivered', value: visitingCards.filter(c => c.status === 'DELIVERED').length, color: '#d97706', bg: '#fef3c7', icon: <PrintIcon /> },
     ];
 
@@ -178,22 +178,22 @@ const CardManagementForm: React.FC = () => {
     // Visiting Card Preview Component
     const VisitingCardPreview = ({ data }: { data: any }) => (
         <Box sx={{ width: 350, height: 200, bgcolor: 'white', borderRadius: 2, p: 2.5, boxShadow: '0 4px 20px rgba(0,0,0,0.15)', border: '1px solid #e5e7eb', position: 'relative' }}>
-            <Box sx={{ position: 'absolute', top: 0, left: 0, right: 0, height: 4, background: 'linear-gradient(90deg, #7c3aed, #2563eb)' }} />
+            <Box sx={{ position: 'absolute', top: 0, left: 0, right: 0, height: 4, background: 'linear-gradient(90deg, #1f4fd1, #2563eb)' }} />
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <Box sx={{ width: 32, height: 32, borderRadius: 1, background: 'linear-gradient(135deg, #7c3aed, #5b21b6)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <Box sx={{ width: 32, height: 32, borderRadius: 1, background: 'linear-gradient(135deg, #1f4fd1, #5b21b6)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                         <Typography sx={{ color: 'white', fontSize: '0.7rem', fontWeight: 700 }}>{(data?.company_name || 'CO')[0]}</Typography>
                     </Box>
                     <Typography variant="caption" fontWeight={700} color="text.secondary">{data?.company_name || 'Company Name'}</Typography>
                 </Box>
             </Box>
             <Typography variant="h6" fontWeight={800} sx={{ color: '#1e293b', lineHeight: 1.2 }}>{data?.display_name || 'Employee Name'}</Typography>
-            <Typography variant="body2" color="#7c3aed" fontWeight={600}>{data?.display_designation || 'Designation'}</Typography>
+            <Typography variant="body2" color="#1f4fd1" fontWeight={600}>{data?.display_designation || 'Designation'}</Typography>
             <Typography variant="caption" color="text.secondary">{data?.display_department || 'Department'}</Typography>
             <Divider sx={{ my: 1 }} />
             <Box sx={{ display: 'flex', gap: 2 }}>
-                {data?.mobile_on_card && <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}><PhoneIcon sx={{ fontSize: 12, color: '#7c3aed' }} /><Typography variant="caption">{data.mobile_on_card}</Typography></Box>}
-                {data?.email_on_card && <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}><EmailIcon sx={{ fontSize: 12, color: '#7c3aed' }} /><Typography variant="caption" noWrap>{data.email_on_card}</Typography></Box>}
+                {data?.mobile_on_card && <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}><PhoneIcon sx={{ fontSize: 12, color: '#1f4fd1' }} /><Typography variant="caption">{data.mobile_on_card}</Typography></Box>}
+                {data?.email_on_card && <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}><EmailIcon sx={{ fontSize: 12, color: '#1f4fd1' }} /><Typography variant="caption" noWrap>{data.email_on_card}</Typography></Box>}
             </Box>
         </Box>
     );
@@ -209,7 +209,7 @@ const CardManagementForm: React.FC = () => {
                     <Typography variant="body2" color="text.secondary">Manage employee ID cards and visiting card requests</Typography>
                 </Box>
                 <Button variant="contained" startIcon={<AddIcon />} onClick={() => { resetForms(); setOpenDialog(true); }}
-                    sx={{ background: 'linear-gradient(135deg, #2563eb 0%, #7c3aed 100%)', borderRadius: 2, px: 3 }}>
+                    sx={{ background: 'linear-gradient(135deg, #2563eb 0%, #1f4fd1 100%)', borderRadius: 2, px: 3 }}>
                     {tab === 0 ? 'Issue ID Card' : 'Request Visiting Card'}
                 </Button>
             </Box>
@@ -260,7 +260,7 @@ const CardManagementForm: React.FC = () => {
                                         <TableRow key={card.id} hover>
                                             <TableCell>
                                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                                                    <Avatar sx={{ width: 36, height: 36, background: 'linear-gradient(135deg, #2563eb, #7c3aed)', fontSize: 12 }}>
+                                                    <Avatar sx={{ width: 36, height: 36, background: 'linear-gradient(135deg, #2563eb, #1f4fd1)', fontSize: 12 }}>
                                                         {card.employee_name?.split(' ').map((n: string) => n[0]).join('')}
                                                     </Avatar>
                                                     <Box>
@@ -315,7 +315,7 @@ const CardManagementForm: React.FC = () => {
                                         <TableRow key={vc.id} hover>
                                             <TableCell>
                                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                                    <Avatar sx={{ width: 32, height: 32, bgcolor: '#7c3aed', fontSize: 12 }}>{vc.employee_name?.split(' ').map((n: string) => n[0]).join('')}</Avatar>
+                                                    <Avatar sx={{ width: 32, height: 32, bgcolor: '#1f4fd1', fontSize: 12 }}>{vc.employee_name?.split(' ').map((n: string) => n[0]).join('')}</Avatar>
                                                     <Box>
                                                         <Typography variant="body2" fontWeight={600}>{vc.employee_name}</Typography>
                                                         <Typography variant="caption" color="text.secondary">{vc.emp_code}</Typography>
@@ -349,7 +349,7 @@ const CardManagementForm: React.FC = () => {
             {/* ID Card Issue Dialog */}
             {tab === 0 && (
                 <Dialog open={openDialog} onClose={() => { setOpenDialog(false); resetForms(); }} maxWidth="sm" fullWidth>
-                    <DialogTitle sx={{ background: 'linear-gradient(135deg, #2563eb, #7c3aed)', color: 'white', display: 'flex', justifyContent: 'space-between' }}>
+                    <DialogTitle sx={{ background: 'linear-gradient(135deg, #2563eb, #1f4fd1)', color: 'white', display: 'flex', justifyContent: 'space-between' }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><IdCardIcon /> Issue ID Card</Box>
                         <IconButton onClick={() => { setOpenDialog(false); resetForms(); }} sx={{ color: 'white' }}><CloseIcon /></IconButton>
                     </DialogTitle>
@@ -368,7 +368,7 @@ const CardManagementForm: React.FC = () => {
                     </DialogContent>
                     <DialogActions sx={{ p: 2, gap: 1 }}>
                         <Button variant="outlined" onClick={() => { setOpenDialog(false); resetForms(); }}>Cancel</Button>
-                        <Button variant="contained" onClick={handleSaveIdCard} sx={{ background: 'linear-gradient(135deg, #2563eb, #7c3aed)' }}>Issue ID Card</Button>
+                        <Button variant="contained" onClick={handleSaveIdCard} sx={{ background: 'linear-gradient(135deg, #2563eb, #1f4fd1)' }}>Issue ID Card</Button>
                     </DialogActions>
                 </Dialog>
             )}
@@ -376,7 +376,7 @@ const CardManagementForm: React.FC = () => {
             {/* Visiting Card Dialog */}
             {tab === 1 && (
                 <Dialog open={openDialog} onClose={() => { setOpenDialog(false); resetForms(); }} maxWidth="md" fullWidth>
-                    <DialogTitle sx={{ background: 'linear-gradient(135deg, #7c3aed, #5b21b6)', color: 'white', display: 'flex', justifyContent: 'space-between' }}>
+                    <DialogTitle sx={{ background: 'linear-gradient(135deg, #1f4fd1, #5b21b6)', color: 'white', display: 'flex', justifyContent: 'space-between' }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><VisitingCardIcon /> {editingItem ? 'Update Visiting Card Request' : 'Request Visiting Cards'}</Box>
                         <IconButton onClick={() => { setOpenDialog(false); resetForms(); }} sx={{ color: 'white' }}><CloseIcon /></IconButton>
                     </DialogTitle>
@@ -400,7 +400,7 @@ const CardManagementForm: React.FC = () => {
                     </DialogContent>
                     <DialogActions sx={{ p: 2, gap: 1 }}>
                         <Button variant="outlined" onClick={() => { setOpenDialog(false); resetForms(); }}>Cancel</Button>
-                        <Button variant="contained" onClick={handleSaveVc} sx={{ background: 'linear-gradient(135deg, #7c3aed, #5b21b6)' }}>
+                        <Button variant="contained" onClick={handleSaveVc} sx={{ background: 'linear-gradient(135deg, #1f4fd1, #5b21b6)' }}>
                             {editingItem ? 'Update Request' : 'Submit Request'}
                         </Button>
                     </DialogActions>

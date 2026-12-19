@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import FormWizard from '../components/FormWizard';
 import * as xlsx from 'xlsx';
 import { vendorAPI, projectAPI, vehicleAPI, vendorCommercialAPI, apiHelpers } from '../services/api';
 import SearchableDropdown from '../components/SearchableDropdown';
@@ -668,6 +669,7 @@ const VendorCommercialForm = () => {
 
       <div className="customer-form">
         <form onSubmit={handleSubmit} className="form-sections">
+          <FormWizard steps={[{ title: 'Basic details', description: 'Customer or vendor, project, location and vehicle.', sections: 1, icon: 'building' }, { title: 'Rates & charges', description: 'Freight rates and fixed charges.', sections: 1, icon: 'receipt' }, { title: 'SBS charges', description: 'SBS rates.', sections: 1, icon: 'chart' }, { title: 'Other charges', description: 'Any other charges and the agreement document.', sections: 1, icon: 'doc' }]} submitLabel={isEditing ? 'Update Commercial' : 'Save Commercial'} resetKey={isEditing ? 'edit' : 'new'} extraActions={isEditing && (<button type="button" className="fw-btn fw-btn--ghost" onClick={handleCancelEdit}>Cancel edit</button>)}>
           <div className="form-section">
             <h4>Basic Details</h4>
             <div className="form-grid">
@@ -886,21 +888,7 @@ const VendorCommercialForm = () => {
             </div>
           </div>
 
-          <div className="form-actions">
-            {isEditing && (
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={handleCancelEdit}
-                style={{ marginRight: '10px' }}
-              >
-                Cancel Edit
-              </button>
-            )}
-            <button type="submit" className="btn btn-primary submit-btn">
-              {isEditing ? 'Update Commercial' : 'Save Commercial'}
-            </button>
-          </div>
+          </FormWizard>
         </form>
       </div>
 

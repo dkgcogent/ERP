@@ -1,28 +1,28 @@
 // @ts-nocheck
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-    Box,
-    Typography,
-    Paper,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
-    IconButton,
-    Tooltip,
-    TextField,
-    FormControl,
-    InputLabel,
-    Select,
-    MenuItem,
-    Grid,
-    Button,
-    Chip,
-    Avatar,
-    InputAdornment,
+  Box,
+  Typography,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  IconButton,
+  Tooltip,
+  TextField,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  Button,
+  Chip,
+  Avatar,
+  InputAdornment,
 } from '@mui/material';
+import Grid from '../../components/Common/CompatGrid';
 import {
     Visibility as ViewIcon,
     Download as DownloadIcon,
@@ -169,12 +169,17 @@ const MyPayslips: React.FC = () => {
     };
 
     const handleView = (payslipId: number) => {
-        window.open(`${API_BASE_URL}/api/hrms/payroll/${payslipId}/pdf`, '_blank');
+        // Open in a new tab with the login token (a plain link gets 401).
+    const tab = window.open("", "_blank");
+    fetch(`${API_BASE_URL}/api/hrms/payroll/${payslipId}/pdf`, { headers: { Authorization: `Bearer ${localStorage.getItem("authToken") || ""}` } })
+      .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.blob(); })
+      .then(b => { const u = URL.createObjectURL(b); if (tab) tab.location.href = u; else window.open(u, "_blank"); setTimeout(() => URL.revokeObjectURL(u), 60000); })
+      .catch(() => { tab?.close(); alert("Failed to open payslip PDF. Please try again."); });
     };
 
     const handleDownload = async (payslipId: number, month: number, year: number) => {
         try {
-            const response = await fetch(`${API_BASE_URL}/api/hrms/payroll/${payslipId}/pdf`);
+            const response = await fetch(`${API_BASE_URL}/api/hrms/payroll/${payslipId}/pdf`, { headers: { Authorization: `Bearer ${localStorage.getItem("authToken") || ""}` } });
             if (!response.ok) throw new Error('Network response was not ok');
             const blob = await response.blob();
             const url = window.URL.createObjectURL(blob);

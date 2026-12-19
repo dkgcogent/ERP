@@ -9,7 +9,8 @@ const RoleRoute: React.FC<{ roles: string[]; children: React.ReactNode }> = ({ r
     return <Navigate to="/login" replace />;
   }
   if (!user || !roles.includes(user.role)) {
-    return <Navigate to="/dashboard" replace />;
+    // Employees have no access to the HR dashboard; send them to their own home page.
+    return <Navigate to={user?.role === "employee" ? "/tasks/my" : "/dashboard"} replace />;
   }
   return <>{children}</>;
 };

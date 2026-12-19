@@ -1,10 +1,67 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from '@tms/router';
+import { motion, animate, useReducedMotion } from 'framer-motion';
+import {
+  LayoutDashboard, RefreshCw, Users, Building2, Truck, UserRound, ClipboardList,
+  FileClock, Wallet, ArrowUpRight, Clock3, Route, Banknote, Inbox, ReceiptText, CheckCircle2,
+} from 'lucide-react';
 import { dashboardAPI } from '../services/api';
 import './Dashboard.css';
 
+/* ---------- presentation helpers (no data logic) ---------- */
+
+/** Counts up to `value`; renders the final value immediately for reduced-motion users. */
+const CountUp = ({ value, prefix = '', reduce }) => {
+  const ref = useRef(null);
+  const prev = useRef(0);
+  const target = Number(value) || 0;
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return undefined;
+    if (reduce) {
+      node.textContent = prefix + target.toLocaleString();
+      prev.current = target;
+      return undefined;
+    }
+    const controls = animate(prev.current, target, {
+      duration: 0.9,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: (v) => { node.textContent = prefix + Math.round(v).toLocaleString(); },
+      onComplete: () => { prev.current = target; },
+    });
+    return () => controls.stop();
+  }, [target, prefix, reduce]);
+
+  return <span ref={ref}>{prefix}{target.toLocaleString()}</span>;
+};
+
+const Skeleton = () => (
+  <div className="dbx-skel-wrap" aria-busy="true" aria-label="Loading dashboard">
+    <div className="dbx-grid dbx-grid--kpi">
+      {[0, 1, 2, 3].map((i) => <div key={i} className="dbx-skel dbx-skel--kpi" />)}
+    </div>
+    <div className="dbx-grid dbx-grid--three">
+      {[0, 1, 2].map((i) => <div key={i} className="dbx-skel dbx-skel--card" />)}
+    </div>
+    <div className="dbx-skel dbx-skel--bar" />
+    <div className="dbx-grid dbx-grid--two">
+      {[0, 1].map((i) => <div key={i} className="dbx-skel dbx-skel--feed" />)}
+    </div>
+  </div>
+);
+
+const EmptyState = ({ icon: Icon, title, hint }) => (
+  <div className="dbx-empty">
+    <span className="dbx-empty-icon"><Icon size={22} strokeWidth={1.75} /></span>
+    <strong>{title}</strong>
+    <span>{hint}</span>
+  </div>
+);
+
 const Dashboard = () => {
   const navigate = useNavigate();
+  const reduce = useReducedMotion();
   const [dashboardData, setDashboardData] = useState({
     totalCustomers: 0,
     totalVendors: 0,
@@ -65,7 +122,6 @@ const Dashboard = () => {
       const response = await dashboardAPI.getSummary();
       const data = response.data;
 
-
       setDashboardData({
         totalCustomers: data.totalCustomers || 0,
         totalVendors: data.totalVendors || 0,
@@ -106,177 +162,252 @@ const Dashboard = () => {
     }
   };
 
+  /* ---------- presentation-only derived values ---------- */
+  const initialLoad = isLoading && !lastUpdated;
+  const tripTotal = todaySummary.fixed + todaySummary.adhoc + todaySummary.replacement;
+  const pct = (n) => (tripTotal > 0 ? Math.round((n / tripTotal) * 100) : 0);
 
+  const kpis = [
+    { key: 'customers', label: 'Total customers', value: dashboardData.totalCustomers, icon: Users, tone: 'teal' },
+    { key: 'vendors', label: 'Total vendors', value: dashboardData.totalVendors, icon: Building2, tone: 'indigo' },
+    { key: 'vehicles', label: 'Total vehicles', value: dashboardData.totalVehicles, icon: Truck, tone: 'navy' },
+    { key: 'drivers', label: 'Total drivers', value: dashboardData.totalDrivers, icon: UserRound, tone: 'amber' },
+  ];
 
-  if (isLoading) {
-    return (
-      <div className="dashboard-container">
-        <div className="dashboard-header">
-          <h1>🏠 Dashboard</h1>
-          <p>Transportation Management System Overview</p>
-        </div>
-        <div className="loading-state">
-          <h3>Loading dashboard...</h3>
-          <p>Please wait while we fetch the latest data.</p>
-        </div>
-      </div>
-    );
-  }
+  const container = {
+    hidden: {},
+    show: { transition: { staggerChildren: reduce ? 0 : 0.07, delayChildren: reduce ? 0 : 0.05 } },
+  };
+  const item = {
+    hidden: reduce ? { opacity: 1 } : { opacity: 0, y: 16 },
+    show: { opacity: 1, y: 0, transition: { duration: reduce ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] } },
+  };
+  const spring = { type: 'spring', stiffness: 380, damping: 26, mass: 0.7 };
+  const hover = reduce ? {} : { y: -4, transition: spring };
+  const press = reduce ? {} : { scale: 0.985, transition: spring };
 
   return (
-    <div className="dashboard-container">
-      <div className="dashboard-header">
-        <h1>🏠 Dashboard</h1>
-        <p>Transportation Management System Overview</p>
-        <div className="dashboard-controls">
-          <button onClick={fetchDashboardData} className="refresh-btn">
-            🔄 Refresh Data
-          </button>
+    <div className="dbx">
+      <header className="dbx-header">
+        <div className="dbx-title">
+          <span className="dbx-title-icon"><LayoutDashboard size={22} strokeWidth={1.9} /></span>
+          <div>
+            <h1>Dashboard</h1>
+            <p>Transportation Management System Overview</p>
+          </div>
+        </div>
+        <div className="dbx-controls">
           {lastUpdated && (
-            <span className="last-updated">
-              Last updated: {lastUpdated.toLocaleTimeString()}
+            <span className="dbx-updated">
+              <span className="dbx-live-dot" aria-hidden="true" />
+              <Clock3 size={14} strokeWidth={2} />
+              Updated {lastUpdated.toLocaleTimeString()}
             </span>
           )}
+          <motion.button
+            type="button"
+            onClick={fetchDashboardData}
+            className="dbx-refresh"
+            disabled={isLoading}
+            whileHover={reduce ? undefined : { y: -1 }}
+            whileTap={reduce ? undefined : { scale: 0.97 }}
+          >
+            <RefreshCw size={15} strokeWidth={2.2} className={isLoading ? 'dbx-spin' : ''} />
+            {isLoading ? 'Refreshing…' : 'Refresh Data'}
+          </motion.button>
         </div>
-      </div>
+      </header>
 
-      {/* Dashboard Content Wrapper */}
-      <div className="dashboard-content">
-        {/* Summary Cards */}
-        <div className="summary-cards">
-          <div className="summary-card customers" onClick={() => handleCardClick('customers')}>
-            <div className="card-icon">👥</div>
-            <div className="card-content">
-              <h3>{dashboardData.totalCustomers}</h3>
-              <p>Total Customers</p>
-            </div>
+      {initialLoad ? (
+        <Skeleton />
+      ) : (
+        <motion.div className="dbx-body" variants={container} initial="hidden" animate="show">
+          {/* KPI cards */}
+          <div className="dbx-grid dbx-grid--kpi">
+            {kpis.map(({ key, label, value, icon: Icon, tone }) => (
+              <motion.button
+                type="button"
+                key={key}
+                variants={item}
+                whileHover={hover}
+                whileTap={press}
+                className={`dbx-kpi dbx-tone--${tone}`}
+                onClick={() => handleCardClick(key)}
+              >
+                <span className="dbx-kpi-icon"><Icon size={22} strokeWidth={1.8} /></span>
+                <span className="dbx-kpi-text">
+                  <span className="dbx-kpi-label">{label}</span>
+                  <span className="dbx-kpi-value"><CountUp value={value} reduce={reduce} /></span>
+                </span>
+                <ArrowUpRight className="dbx-kpi-go" size={18} strokeWidth={2} />
+              </motion.button>
+            ))}
           </div>
 
-          <div className="summary-card vendors" onClick={() => handleCardClick('vendors')}>
-            <div className="card-icon">🏢</div>
-            <div className="card-content">
-              <h3>{dashboardData.totalVendors}</h3>
-              <p>Total Vendors</p>
-            </div>
-          </div>
-
-          <div className="summary-card vehicles" onClick={() => handleCardClick('vehicles')}>
-            <div className="card-icon">🚛</div>
-            <div className="card-content">
-              <h3>{dashboardData.totalVehicles}</h3>
-              <p>Total Vehicles</p>
-            </div>
-          </div>
-
-          <div className="summary-card drivers" onClick={() => handleCardClick('drivers')}>
-            <div className="card-icon">👨‍💼</div>
-            <div className="card-content">
-              <h3>{dashboardData.totalDrivers}</h3>
-              <p>Total Drivers</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Today's Activity */}
-        <div className="activity-section">
-          <div className="activity-card trips" onClick={() => handleCardClick('transactions')}>
-            <h3>📋 Today's Trips</h3>
-            <div className="trip-stats">
-              <div className="trip-stat fixed">
-                <span className="stat-number">{todaySummary.fixed}</span>
-                <span className="stat-label">Fixed Trips</span>
+          {/* Operations cards */}
+          <div className="dbx-grid dbx-grid--three">
+            <motion.section
+              variants={item} whileHover={hover} whileTap={press}
+              className="dbx-card dbx-card--trips" onClick={() => handleCardClick('transactions')}
+            >
+              <div className="dbx-card-head">
+                <span className="dbx-chip dbx-chip--teal"><ClipboardList size={18} strokeWidth={1.9} /></span>
+                <h3>Today's Trips</h3>
+                <ArrowUpRight className="dbx-card-go" size={16} />
               </div>
-              <div className="trip-stat adhoc">
-                <span className="stat-number">{todaySummary.adhoc}</span>
-                <span className="stat-label">Adhoc Trips</span>
+              <div className="dbx-split">
+                <div className="dbx-split-item dbx-split-item--fixed">
+                  <strong><CountUp value={todaySummary.fixed} reduce={reduce} /></strong>
+                  <span>Fixed trips</span>
+                </div>
+                <div className="dbx-split-item dbx-split-item--adhoc">
+                  <strong><CountUp value={todaySummary.adhoc} reduce={reduce} /></strong>
+                  <span>Adhoc trips</span>
+                </div>
               </div>
-            </div>
+            </motion.section>
+
+            <motion.section
+              variants={item} whileHover={hover} whileTap={press}
+              className="dbx-card dbx-card--invoices" onClick={() => handleCardClick('billing')}
+            >
+              <div className="dbx-card-head">
+                <span className="dbx-chip dbx-chip--amber"><FileClock size={18} strokeWidth={1.9} /></span>
+                <h3>Pending Invoices</h3>
+                <ArrowUpRight className="dbx-card-go" size={16} />
+              </div>
+              <div className="dbx-metric">
+                <strong className="dbx-metric-val dbx-metric-val--amber"><CountUp value={dashboardData.pendingInvoices} reduce={reduce} /></strong>
+                <span className="dbx-metric-sub">
+                  {dashboardData.pendingInvoices === 0 ? 'All invoices settled' : 'Invoices awaiting settlement'}
+                </span>
+              </div>
+            </motion.section>
+
+            <motion.section
+              variants={item} whileHover={hover} whileTap={press}
+              className="dbx-card dbx-card--payments" onClick={() => handleCardClick('billing')}
+            >
+              <div className="dbx-card-head">
+                <span className="dbx-chip dbx-chip--emerald"><Wallet size={18} strokeWidth={1.9} /></span>
+                <h3>Total Payments</h3>
+                <ArrowUpRight className="dbx-card-go" size={16} />
+              </div>
+              <div className="dbx-metric">
+                <strong className="dbx-metric-val dbx-metric-val--emerald"><CountUp value={dashboardData.totalPayments} prefix="₹" reduce={reduce} /></strong>
+                <span className="dbx-metric-sub">Total received</span>
+              </div>
+            </motion.section>
           </div>
 
-          <div className="activity-card invoices" onClick={() => handleCardClick('billing')}>
-            <h3>💰 Pending Invoices</h3>
-            <div className="invoice-stat">
-              <span className="stat-number pending">{dashboardData.pendingInvoices}</span>
-              <span className="stat-label">Invoices Pending</span>
-            </div>
-          </div>
-
-          <div className="activity-card payments" onClick={() => handleCardClick('billing')}>
-            <h3>💳 Total Payments</h3>
-            <div className="payment-stat">
-              <span className="stat-number received">₹{dashboardData.totalPayments.toLocaleString()}</span>
-              <span className="stat-label">Total Received</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Live Summary Section */}
-        <div className="live-summary" style={{ marginBottom: '20px', padding: '16px', background: '#eaf6ff', borderRadius: '8px', display: 'flex', gap: '32px', alignItems: 'center' }}>
-          <h2 style={{ margin: 0 }}>Today's Trip Summary</h2>
-          {loadingSummary ? (
-            <span>Loading...</span>
-          ) : (
-            <>
-              <div><strong>Fixed:</strong> {todaySummary.fixed}</div>
-              <div><strong>Adhoc:</strong> {todaySummary.adhoc}</div>
-              <div><strong>Replacement:</strong> {todaySummary.replacement}</div>
-            </>
-          )}
-        </div>
-
-        {/* Recent Activity */}
-        <div className="recent-activity">
-          <div className="recent-section" onClick={() => handleCardClick('transactions')}>
-            <h3>🚛 Recent Transactions</h3>
-            <div className="recent-list">
-              {dashboardData.recentTransactions.length === 0 ? (
-                <p className="no-data">No recent transactions</p>
+          {/* Trip summary */}
+          <motion.section variants={item} className="dbx-summary">
+            <div className="dbx-summary-head">
+              <h3>
+                <Route size={18} strokeWidth={1.9} />
+                Today's Trip Summary
+                <span className="dbx-summary-total">{tripTotal} total</span>
+              </h3>
+              {loadingSummary ? (
+                <span className="dbx-muted">Loading...</span>
               ) : (
-                dashboardData.recentTransactions.map((transaction, index) => (
-                  <div key={transaction.TransactionID || index} className="recent-item">
-                    <div className="item-info">
-                      <span className="item-title">
-                        {transaction.TripType} Trip - {transaction.VehicleRegistrationNo}
-                      </span>
-                      <span className="item-date">
-                        {new Date(transaction.TransactionDate).toLocaleDateString()}
-                      </span>
-                    </div>
-                    <div className="item-amount">
-                      ₹{parseFloat(transaction.FreightFix || 0).toLocaleString()}
-                    </div>
-                  </div>
-                ))
+                <div className="dbx-pills">
+                  <span className="dbx-pill dbx-pill--fixed"><i />Fixed: {todaySummary.fixed}</span>
+                  <span className="dbx-pill dbx-pill--adhoc"><i />Adhoc: {todaySummary.adhoc}</span>
+                  <span className="dbx-pill dbx-pill--replacement"><i />Replacement: {todaySummary.replacement}</span>
+                </div>
               )}
             </div>
-          </div>
+            {tripTotal === 0 ? (
+              <div className="dbx-meter-empty-bar">
+                <div className="dbx-meter" aria-hidden="true" />
+                <span>No trips recorded yet today</span>
+              </div>
+            ) : (
+              <div className="dbx-meter" role="img" aria-label={`Fixed ${pct(todaySummary.fixed)}%, Adhoc ${pct(todaySummary.adhoc)}%, Replacement ${pct(todaySummary.replacement)}%`}>
+                <motion.span className="dbx-meter-seg dbx-meter-seg--fixed" initial={{ width: 0 }} animate={{ width: `${pct(todaySummary.fixed)}%` }} transition={{ duration: reduce ? 0 : 0.8, ease: [0.22, 1, 0.36, 1] }} />
+                <motion.span className="dbx-meter-seg dbx-meter-seg--adhoc" initial={{ width: 0 }} animate={{ width: `${pct(todaySummary.adhoc)}%` }} transition={{ duration: reduce ? 0 : 0.8, delay: reduce ? 0 : 0.1, ease: [0.22, 1, 0.36, 1] }} />
+                <motion.span className="dbx-meter-seg dbx-meter-seg--replacement" initial={{ width: 0 }} animate={{ width: `${pct(todaySummary.replacement)}%` }} transition={{ duration: reduce ? 0 : 0.8, delay: reduce ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }} />
+              </div>
+            )}
+          </motion.section>
 
-          <div className="recent-section" onClick={() => handleCardClick('billing')}>
-            <h3>💳 Recent Payments</h3>
-            <div className="recent-list">
-              {dashboardData.recentPayments.length === 0 ? (
-                <p className="no-data">No recent payments</p>
-              ) : (
-                dashboardData.recentPayments.map((payment, index) => (
-                  <div key={payment.PaymentID || index} className="recent-item">
-                    <div className="item-info">
-                      <span className="item-title">
-                        {payment.PaymentMode} - {payment.InvoiceNo}
+          {/* Activity feeds */}
+          <div className="dbx-grid dbx-grid--two">
+            <motion.section variants={item} className="dbx-feed" onClick={() => handleCardClick('transactions')}>
+              <div className="dbx-feed-head">
+                <span className="dbx-chip dbx-chip--teal"><Truck size={18} strokeWidth={1.9} /></span>
+                <h3>Recent Transactions</h3>
+                <span className="dbx-feed-link">View all <ArrowUpRight size={14} /></span>
+              </div>
+              <div className="dbx-feed-list">
+                {dashboardData.recentTransactions.length === 0 ? (
+                  <EmptyState icon={Inbox} title="No recent transactions" hint="Trips you record will show up here." />
+                ) : (
+                  dashboardData.recentTransactions.map((transaction, index) => (
+                    <motion.div
+                      key={transaction.TransactionID || index}
+                      className="dbx-feed-item"
+                      initial={reduce ? false : { opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.35, delay: reduce ? 0 : 0.3 + index * 0.05 }}
+                    >
+                      <span className={`dbx-dot dbx-dot--${String(transaction.TripType || '').toLowerCase()}`}><Truck size={15} strokeWidth={2} /></span>
+                      <div className="dbx-feed-info">
+                        <span className="dbx-feed-title">
+                          {transaction.TripType} Trip - {transaction.VehicleRegistrationNo}
+                        </span>
+                        <span className="dbx-feed-date">
+                          {new Date(transaction.TransactionDate).toLocaleDateString()}
+                        </span>
+                      </div>
+                      <span className="dbx-feed-amount">
+                        ₹{parseFloat(transaction.FreightFix || 0).toLocaleString()}
                       </span>
-                      <span className="item-date">
-                        {new Date(payment.PaymentDate).toLocaleDateString()}
+                    </motion.div>
+                  ))
+                )}
+              </div>
+            </motion.section>
+
+            <motion.section variants={item} className="dbx-feed" onClick={() => handleCardClick('billing')}>
+              <div className="dbx-feed-head">
+                <span className="dbx-chip dbx-chip--emerald"><Banknote size={18} strokeWidth={1.9} /></span>
+                <h3>Recent Payments</h3>
+                <span className="dbx-feed-link">View all <ArrowUpRight size={14} /></span>
+              </div>
+              <div className="dbx-feed-list">
+                {dashboardData.recentPayments.length === 0 ? (
+                  <EmptyState icon={ReceiptText} title="No recent payments" hint="Payments you collect will show up here." />
+                ) : (
+                  dashboardData.recentPayments.map((payment, index) => (
+                    <motion.div
+                      key={payment.PaymentID || index}
+                      className="dbx-feed-item"
+                      initial={reduce ? false : { opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.35, delay: reduce ? 0 : 0.3 + index * 0.05 }}
+                    >
+                      <span className="dbx-dot dbx-dot--paid"><CheckCircle2 size={15} strokeWidth={2} /></span>
+                      <div className="dbx-feed-info">
+                        <span className="dbx-feed-title">
+                          {payment.PaymentMode} - {payment.InvoiceNo}
+                        </span>
+                        <span className="dbx-feed-date">
+                          {new Date(payment.PaymentDate).toLocaleDateString()}
+                        </span>
+                      </div>
+                      <span className="dbx-feed-amount dbx-feed-amount--in">
+                        ₹{parseFloat(payment.PaymentAmount || 0).toLocaleString()}
                       </span>
-                    </div>
-                    <div className="item-amount">
-                      ₹{parseFloat(payment.PaymentAmount || 0).toLocaleString()}
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
+                    </motion.div>
+                  ))
+                )}
+              </div>
+            </motion.section>
           </div>
-        </div>
-      </div>
+        </motion.div>
+      )}
     </div>
   );
 };

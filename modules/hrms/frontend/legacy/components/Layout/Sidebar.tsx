@@ -156,19 +156,19 @@ const Sidebar: React.FC<SidebarProps> = ({ open = true, onToggle }) => {
           minHeight: 36,
           transition: 'all 0.15s ease-in-out',
           '&:hover': {
-            backgroundColor: active ? 'transparent' : alpha('#4f46e5', 0.07),
-            color: active ? 'white' : '#1e293b',
+            backgroundColor: active ? 'transparent' : alpha('#1f4fd1', 0.07),
+            color: active ? '#1f4fd1' : '#1e293b',
             transform: 'translateX(2px)',
           },
           '&.Mui-selected': {
-            background: 'linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)',
-            color: 'white',
-            boxShadow: '0 2px 8px rgba(79, 70, 229, 0.28)',
+            background: '#eff4ff',
+            color: '#1f4fd1',
+            boxShadow: 'inset 3px 0 0 #1f4fd1',
             '&:hover': {
-              background: 'linear-gradient(135deg, #4338ca 0%, #4f46e5 100%)',
+              background: '#dbe6fe',
             },
             '& .MuiListItemIcon-root': {
-              color: 'white',
+              color: '#1f4fd1',
             },
             '& .MuiListItemText-primary': {
               fontWeight: 600,
@@ -179,7 +179,7 @@ const Sidebar: React.FC<SidebarProps> = ({ open = true, onToggle }) => {
         <ListItemIcon
           sx={{
             minWidth: 32,
-            color: active ? 'white' : '#64748b',
+            color: active ? '#1f4fd1' : '#64748b',
             display: 'flex',
             alignItems: 'center',
           }}
@@ -191,12 +191,12 @@ const Sidebar: React.FC<SidebarProps> = ({ open = true, onToggle }) => {
           primaryTypographyProps={{
             fontSize: isSubItem ? '0.8125rem' : '0.845rem',
             fontWeight: active ? 600 : 500,
-            color: active ? 'white' : '#334155',
+            color: active ? '#1f4fd1' : '#334155',
             lineHeight: 1.2,
           }}
         />
         {active && !isSubItem && (
-          <ChevronRightIcon sx={{ fontSize: 16, color: 'white', opacity: 0.8 }} />
+          <ChevronRightIcon sx={{ fontSize: 16, color: '#1f4fd1', opacity: 0.8 }} />
         )}
       </ListItemButton>
     </ListItem>
@@ -242,12 +242,12 @@ const Sidebar: React.FC<SidebarProps> = ({ open = true, onToggle }) => {
               width: 32,
               height: 32,
               borderRadius: '8px',
-              background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)',
+              background: 'linear-gradient(135deg, #3b6ef0 0%, #1f4fd1 100%)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               color: 'white',
-              boxShadow: '0 2px 6px rgba(79, 70, 229, 0.3)',
+              boxShadow: 'inset 3px 0 0 #1f4fd1',
               fontWeight: 800,
               fontSize: '0.9rem',
               letterSpacing: '-0.5px',
@@ -303,6 +303,8 @@ const Sidebar: React.FC<SidebarProps> = ({ open = true, onToggle }) => {
       <Box
         sx={{
           flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
           overflowY: 'auto',
           px: 1.2,
           py: 1,
@@ -321,6 +323,11 @@ const Sidebar: React.FC<SidebarProps> = ({ open = true, onToggle }) => {
           },
         }}
       >
+        {role === 'employee' && (
+          <Typography sx={{ px: 1.5, pt: 0.5, pb: 1, fontSize: '11px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#94a3b8' }}>
+            My workspace
+          </Typography>
+        )}
         <List disablePadding>
           {/* Main Items */}
           {primaryMenuItems.map((item) => renderNavButton(item.text, item.icon, item.path, isActive(item.path)))}
@@ -339,20 +346,20 @@ const Sidebar: React.FC<SidebarProps> = ({ open = true, onToggle }) => {
                     minHeight: 36,
                     transition: 'all 0.15s ease-in-out',
                     '&:hover': {
-                      backgroundColor: alpha('#4f46e5', 0.07),
+                      backgroundColor: alpha('#1f4fd1', 0.07),
                       color: '#1e293b',
                       transform: 'translateX(2px)',
                     },
                     '&.Mui-selected': {
-                      background: 'linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)',
-                      color: 'white',
-                      boxShadow: '0 2px 8px rgba(79, 70, 229, 0.28)',
-                      '& .MuiListItemIcon-root': { color: 'white' },
+                      background: '#eff4ff',
+                      color: '#1f4fd1',
+                      boxShadow: 'inset 3px 0 0 #1f4fd1',
+                      '& .MuiListItemIcon-root': { color: '#1f4fd1' },
                       '& .MuiListItemText-primary': { fontWeight: 600 },
                     },
                   }}
                 >
-                  <ListItemIcon sx={{ minWidth: 32, color: (location.pathname.startsWith('/manager/attendance') || location.pathname.startsWith('/attendance')) ? 'white' : '#64748b' }}>
+                  <ListItemIcon sx={{ minWidth: 32, color: (location.pathname.startsWith('/manager/attendance') || location.pathname.startsWith('/attendance')) ? '#1f4fd1' : '#64748b' }}>
                     <ScheduleIcon sx={{ fontSize: 20 }} />
                   </ListItemIcon>
                   <ListItemText
@@ -360,7 +367,7 @@ const Sidebar: React.FC<SidebarProps> = ({ open = true, onToggle }) => {
                     primaryTypographyProps={{
                       fontSize: '0.845rem',
                       fontWeight: 500,
-                      color: (location.pathname.startsWith('/manager/attendance') || location.pathname.startsWith('/attendance')) ? 'white' : '#334155',
+                      color: (location.pathname.startsWith('/manager/attendance') || location.pathname.startsWith('/attendance')) ? '#1f4fd1' : '#334155',
                     }}
                   />
                   {attendanceOpen ? <ExpandLess sx={{ fontSize: 18 }} /> : <ExpandMore sx={{ fontSize: 18 }} />}
@@ -391,20 +398,20 @@ const Sidebar: React.FC<SidebarProps> = ({ open = true, onToggle }) => {
                     minHeight: 36,
                     transition: 'all 0.15s ease-in-out',
                     '&:hover': {
-                      backgroundColor: alpha('#4f46e5', 0.07),
+                      backgroundColor: alpha('#1f4fd1', 0.07),
                       color: '#1e293b',
                       transform: 'translateX(2px)',
                     },
                     '&.Mui-selected': {
-                      background: 'linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)',
-                      color: 'white',
-                      boxShadow: '0 2px 8px rgba(79, 70, 229, 0.28)',
-                      '& .MuiListItemIcon-root': { color: 'white' },
+                      background: '#eff4ff',
+                      color: '#1f4fd1',
+                      boxShadow: 'inset 3px 0 0 #1f4fd1',
+                      '& .MuiListItemIcon-root': { color: '#1f4fd1' },
                       '& .MuiListItemText-primary': { fontWeight: 600 },
                     },
                   }}
                 >
-                  <ListItemIcon sx={{ minWidth: 32, color: (location.pathname.startsWith('/payroll') || location.pathname.startsWith('/documents/appointment-letter')) ? 'white' : '#64748b' }}>
+                  <ListItemIcon sx={{ minWidth: 32, color: (location.pathname.startsWith('/payroll') || location.pathname.startsWith('/documents/appointment-letter')) ? '#1f4fd1' : '#64748b' }}>
                     <PaymentIcon sx={{ fontSize: 20 }} />
                   </ListItemIcon>
                   <ListItemText
@@ -412,7 +419,7 @@ const Sidebar: React.FC<SidebarProps> = ({ open = true, onToggle }) => {
                     primaryTypographyProps={{
                       fontSize: '0.845rem',
                       fontWeight: 500,
-                      color: (location.pathname.startsWith('/payroll') || location.pathname.startsWith('/documents/appointment-letter')) ? 'white' : '#334155',
+                      color: (location.pathname.startsWith('/payroll') || location.pathname.startsWith('/documents/appointment-letter')) ? '#1f4fd1' : '#334155',
                     }}
                   />
                   {payrollOpen ? <ExpandLess sx={{ fontSize: 18 }} /> : <ExpandMore sx={{ fontSize: 18 }} />}
@@ -443,20 +450,20 @@ const Sidebar: React.FC<SidebarProps> = ({ open = true, onToggle }) => {
                     minHeight: 36,
                     transition: 'all 0.15s ease-in-out',
                     '&:hover': {
-                      backgroundColor: alpha('#4f46e5', 0.07),
+                      backgroundColor: alpha('#1f4fd1', 0.07),
                       color: '#1e293b',
                       transform: 'translateX(2px)',
                     },
                     '&.Mui-selected': {
-                      background: 'linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)',
-                      color: 'white',
-                      boxShadow: '0 2px 8px rgba(79, 70, 229, 0.28)',
-                      '& .MuiListItemIcon-root': { color: 'white' },
+                      background: '#eff4ff',
+                      color: '#1f4fd1',
+                      boxShadow: 'inset 3px 0 0 #1f4fd1',
+                      '& .MuiListItemIcon-root': { color: '#1f4fd1' },
                       '& .MuiListItemText-primary': { fontWeight: 600 },
                     },
                   }}
                 >
-                  <ListItemIcon sx={{ minWidth: 32, color: secondaryModules.some(m => isActive(m.path)) ? 'white' : '#64748b' }}>
+                  <ListItemIcon sx={{ minWidth: 32, color: secondaryModules.some(m => isActive(m.path)) ? '#1f4fd1' : '#64748b' }}>
                     <AppsIcon sx={{ fontSize: 20 }} />
                   </ListItemIcon>
                   <ListItemText
@@ -464,7 +471,7 @@ const Sidebar: React.FC<SidebarProps> = ({ open = true, onToggle }) => {
                     primaryTypographyProps={{
                       fontSize: '0.845rem',
                       fontWeight: 500,
-                      color: secondaryModules.some(m => isActive(m.path)) ? 'white' : '#334155',
+                      color: secondaryModules.some(m => isActive(m.path)) ? '#1f4fd1' : '#334155',
                     }}
                   />
                   <Chip
@@ -475,7 +482,7 @@ const Sidebar: React.FC<SidebarProps> = ({ open = true, onToggle }) => {
                       fontSize: '0.6rem',
                       fontWeight: 700,
                       backgroundColor: secondaryModules.some(m => isActive(m.path)) ? 'rgba(255,255,255,0.2)' : '#fef3c7',
-                      color: secondaryModules.some(m => isActive(m.path)) ? 'white' : '#d97706',
+                      color: secondaryModules.some(m => isActive(m.path)) ? '#1f4fd1' : '#d97706',
                       mr: 0.5,
                     }}
                   />
@@ -505,20 +512,20 @@ const Sidebar: React.FC<SidebarProps> = ({ open = true, onToggle }) => {
                     minHeight: 36,
                     transition: 'all 0.15s ease-in-out',
                     '&:hover': {
-                      backgroundColor: alpha('#4f46e5', 0.07),
+                      backgroundColor: alpha('#1f4fd1', 0.07),
                       color: '#1e293b',
                       transform: 'translateX(2px)',
                     },
                     '&.Mui-selected': {
-                      background: 'linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)',
-                      color: 'white',
-                      boxShadow: '0 2px 8px rgba(79, 70, 229, 0.28)',
-                      '& .MuiListItemIcon-root': { color: 'white' },
+                      background: '#eff4ff',
+                      color: '#1f4fd1',
+                      boxShadow: 'inset 3px 0 0 #1f4fd1',
+                      '& .MuiListItemIcon-root': { color: '#1f4fd1' },
                       '& .MuiListItemText-primary': { fontWeight: 600 },
                     },
                   }}
                 >
-                  <ListItemIcon sx={{ minWidth: 32, color: location.pathname.startsWith('/masters') ? 'white' : '#64748b' }}>
+                  <ListItemIcon sx={{ minWidth: 32, color: location.pathname.startsWith('/masters') ? '#1f4fd1' : '#64748b' }}>
                     <SettingsIcon sx={{ fontSize: 20 }} />
                   </ListItemIcon>
                   <ListItemText
@@ -526,7 +533,7 @@ const Sidebar: React.FC<SidebarProps> = ({ open = true, onToggle }) => {
                     primaryTypographyProps={{
                       fontSize: '0.845rem',
                       fontWeight: 500,
-                      color: location.pathname.startsWith('/masters') ? 'white' : '#334155',
+                      color: location.pathname.startsWith('/masters') ? '#1f4fd1' : '#334155',
                     }}
                   />
                   {mastersOpen ? <ExpandLess sx={{ fontSize: 18 }} /> : <ExpandMore sx={{ fontSize: 18 }} />}
@@ -541,6 +548,60 @@ const Sidebar: React.FC<SidebarProps> = ({ open = true, onToggle }) => {
             </>
           )}
         </List>
+
+        {/* Employee: "Today" card fills the empty column. Real date + name only; the button opens an existing page. */}
+        {role === 'employee' && (
+          <Box
+            sx={{
+              mt: 'auto',
+              mx: 0.3,
+              mb: 0.5,
+              p: 2,
+              borderRadius: '6px',
+              border: '1px solid #dbe6fe',
+              background: 'linear-gradient(160deg, #eff4ff 0%, #ffffff 70%)',
+              boxShadow: '0 10px 24px -16px rgba(31, 79, 209, 0.45)',
+            }}
+          >
+            <Typography sx={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#1f4fd1' }}>
+              Today
+            </Typography>
+            <Typography sx={{ mt: 0.5, fontSize: '15px', fontWeight: 700, color: '#0f172a', lineHeight: 1.3 }}>
+              {(() => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; })()}
+              {user?.name ? `, ${String(user.name).split(' ')[0]}` : ''}
+            </Typography>
+            <Typography sx={{ mt: 0.3, fontSize: '12.5px', color: '#64748b' }}>
+              {new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+            </Typography>
+            <Box
+              component="button"
+              type="button"
+              onClick={() => navigate('/attendance')}
+              sx={{
+                mt: 1.6,
+                width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 0.8,
+                py: 1,
+                border: 0,
+                borderRadius: '4px',
+                cursor: 'pointer',
+                fontFamily: 'inherit',
+                fontSize: '13px',
+                fontWeight: 650,
+                color: '#fff',
+                background: 'linear-gradient(180deg, #2a5be0 0%, #1f4fd1 100%)',
+                boxShadow: '0 8px 16px -10px rgba(31, 79, 209, 0.9)',
+                transition: 'transform 0.2s, box-shadow 0.2s',
+                '&:hover': { transform: 'translateY(-1px)', boxShadow: '0 12px 20px -10px rgba(31, 79, 209, 1)' },
+              }}
+            >
+              <ScheduleIcon sx={{ fontSize: 17 }} /> Mark attendance
+            </Box>
+          </Box>
+        )}
       </Box>
 
       {/* Modern Compact Profile Card Pinned at Bottom */}
@@ -569,7 +630,7 @@ const Sidebar: React.FC<SidebarProps> = ({ open = true, onToggle }) => {
                 height: 32,
                 fontSize: '0.8rem',
                 fontWeight: 700,
-                background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)',
+                background: 'linear-gradient(135deg, #3b6ef0 0%, #1f4fd1 100%)',
                 color: 'white',
               }}
             >

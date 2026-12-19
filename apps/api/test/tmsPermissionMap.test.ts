@@ -42,7 +42,7 @@ const can = (role: string, method: string, p: string) => {
 describe('TMS permission map', () => {
   it('finds all TMS routes in the 26 mounted route files', () => {
     expect(mounts()).toHaveLength(26);
-    expect(all.length).toBe(190);
+    expect(all.length).toBe(191);
   });
 
   it('maps every TMS route', () => {

@@ -23,8 +23,8 @@ const TabPanel = ({ children, value, index }: TabPanelProps) => (
 const awardTypes = ['RECOGNITION', 'ACHIEVEMENT', 'SERVICE', 'PERFORMANCE', 'INNOVATION', 'LEADERSHIP', 'TEAMWORK', 'OTHER'];
 const awardCategories = ['PERFORMANCE', 'ATTENDANCE', 'INNOVATION', 'LEADERSHIP', 'TEAMWORK', 'SERVICE_YEARS', 'CUSTOMER_SATISFACTION', 'OTHER'];
 const awardTypeColors: Record<string, string> = {
-    RECOGNITION: '#7c3aed', ACHIEVEMENT: '#059669', SERVICE: '#2563eb',
-    PERFORMANCE: '#d97706', INNOVATION: '#dc2626', LEADERSHIP: '#7c3aed',
+    RECOGNITION: '#1f4fd1', ACHIEVEMENT: '#059669', SERVICE: '#2563eb',
+    PERFORMANCE: '#d97706', INNOVATION: '#dc2626', LEADERSHIP: '#1f4fd1',
     TEAMWORK: '#0891b2', OTHER: '#6b7280'
 };
 
@@ -138,7 +138,7 @@ const AwardsCertificationsForm: React.FC = () => {
     const isExpired = (date: string) => date && new Date(date) < new Date();
 
     const summaryCards = [
-        { label: 'Total Awards', value: awards.length, icon: <AwardIcon />, color: '#7c3aed', bg: '#ede9fe' },
+        { label: 'Total Awards', value: awards.length, icon: <AwardIcon />, color: '#1f4fd1', bg: '#ede9fe' },
         { label: 'This Year Awards', value: awards.filter(a => new Date(a.award_date)?.getFullYear() === new Date().getFullYear()).length, icon: <StarIcon />, color: '#d97706', bg: '#fef3c7' },
         { label: 'Certifications', value: certifications.length, icon: <CertBadge />, color: '#059669', bg: '#d1fae5' },
         { label: 'Expiring Soon', value: certifications.filter(c => c.expiry_date && new Date(c.expiry_date) > new Date() && new Date(c.expiry_date) < new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)).length, icon: <CalIcon />, color: '#dc2626', bg: '#fee2e2' },
@@ -150,12 +150,12 @@ const AwardsCertificationsForm: React.FC = () => {
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
                 <Box>
                     <Typography variant="h4" fontWeight="bold" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <AwardIcon sx={{ color: '#7c3aed', fontSize: 36 }} /> Awards & Certifications
+                        <AwardIcon sx={{ color: '#1f4fd1', fontSize: 36 }} /> Awards & Certifications
                     </Typography>
                     <Typography variant="body2" color="text.secondary">Manage employee awards, recognitions, and professional certifications</Typography>
                 </Box>
                 <Button variant="contained" startIcon={<AddIcon />} onClick={() => { resetForms(); setOpenDialog(true); }}
-                    sx={{ background: 'linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%)', borderRadius: 2, px: 3 }}>
+                    sx={{ background: 'linear-gradient(135deg, #1f4fd1 0%, #5b21b6 100%)', borderRadius: 2, px: 3 }}>
                     Add {tab === 0 ? 'Award' : 'Certification'}
                 </Button>
             </Box>
@@ -210,7 +210,7 @@ const AwardsCertificationsForm: React.FC = () => {
                                         <TableRow key={award.id} hover>
                                             <TableCell>
                                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                                    <Avatar sx={{ width: 32, height: 32, bgcolor: '#7c3aed', fontSize: 12 }}>
+                                                    <Avatar sx={{ width: 32, height: 32, bgcolor: '#1f4fd1', fontSize: 12 }}>
                                                         {award.employee_name?.split(' ').map((n: string) => n[0]).join('')}
                                                     </Avatar>
                                                     <Box>
@@ -314,7 +314,7 @@ const AwardsCertificationsForm: React.FC = () => {
             {/* Award Dialog */}
             {tab === 0 && (
                 <Dialog open={openDialog} onClose={() => { setOpenDialog(false); resetForms(); }} maxWidth="md" fullWidth>
-                    <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%)', color: 'white' }}>
+                    <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'linear-gradient(135deg, #1f4fd1 0%, #5b21b6 100%)', color: 'white' }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><AwardIcon /> {editingItem ? 'Edit Award' : 'Add New Award'}</Box>
                         <IconButton onClick={() => { setOpenDialog(false); resetForms(); }} sx={{ color: 'white' }}><CloseIcon /></IconButton>
                     </DialogTitle>
@@ -366,7 +366,7 @@ const AwardsCertificationsForm: React.FC = () => {
                     </DialogContent>
                     <DialogActions sx={{ p: 3, gap: 1 }}>
                         <Button variant="outlined" onClick={() => { setOpenDialog(false); resetForms(); }}>Cancel</Button>
-                        <Button variant="contained" onClick={handleSaveAward} sx={{ background: 'linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%)' }}>
+                        <Button variant="contained" onClick={handleSaveAward} sx={{ background: 'linear-gradient(135deg, #1f4fd1 0%, #5b21b6 100%)' }}>
                             {editingItem ? 'Update Award' : 'Create Award'}
                         </Button>
                     </DialogActions>

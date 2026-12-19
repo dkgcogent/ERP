@@ -12,34 +12,21 @@ import {
   Chip,
   TextField,
   InputAdornment,
-  Grid as MuiGrid,
   Card,
   CardContent,
   FormControl,
   InputLabel,
   Select,
   MenuItem,
-  GridProps,
   Button,
 } from '@mui/material';
+import Grid from '../../components/Common/CompatGrid';
 import { Search as SearchIcon, Schedule as ScheduleIcon, Upload as UploadIcon, Download as DownloadIcon, DateRange as DateRangeIcon, FilterList as FilterListIcon, RestartAlt as ResetIcon, Clear as ClearIcon, Description as TemplateIcon } from '@mui/icons-material';
 import Papa from 'papaparse';
 import { saveAs } from 'file-saver';
 import * as XLSX from 'xlsx';
 import { apiService } from '../../services/api';
 
-// Create a Grid component that always includes component="div" for Grid items
-const Grid = (props: GridProps & { 
-  item?: boolean;
-  xs?: number | boolean;
-  sm?: number | boolean;
-  md?: number | boolean;
-}) => {
-  if (props.item) {
-    return <MuiGrid component="div" {...props} />;
-  }
-  return <MuiGrid {...props} />;
-};
 
 const EmployeeAttendance: React.FC = () => {
   const [attendance, setAttendance] = useState<any[]>([]);

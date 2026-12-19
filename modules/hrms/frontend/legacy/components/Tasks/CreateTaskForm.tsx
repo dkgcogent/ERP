@@ -3,34 +3,13 @@ import {
   Box,
   TextField,
   Button,
-  Grid as MuiGrid,
-  GridProps,
   Paper,
   Typography,
 } from '@mui/material';
+import Grid from '../Common/CompatGrid';
 import { Save as SaveIcon, Cancel as CancelIcon } from '@mui/icons-material';
 import { ResponsiveDropdown } from '../Common';
 
-// Create a Grid component that supports both old and new API
-const Grid = (props: GridProps & { 
-  size?: { xs?: number | boolean; sm?: number | boolean; md?: number | boolean; lg?: number | boolean };
-  item?: boolean;
-  xs?: number | boolean;
-  sm?: number | boolean;
-  md?: number | boolean;
-  lg?: number | boolean;
-}) => {
-  // If using new size prop, convert to old props for compatibility
-  if (props.size) {
-    const { size, ...rest } = props;
-    return <MuiGrid component="div" {...rest} xs={size.xs} sm={size.sm} md={size.md} lg={size.lg} />;
-  }
-  // If using old item prop, use component="div"
-  if (props.item) {
-    return <MuiGrid component="div" {...props} />;
-  }
-  return <MuiGrid {...props} />;
-};
 
 export interface User {
   id: number;

@@ -1,3 +1,5 @@
+import { useAuth as useSuiteAuth } from '@/features/auth';
+import FormWizard from '../components/FormWizard';
 import { useState, useEffect } from 'react';
 import { vehicleAPI, vendorAPI, driverAPI, customerAPI, projectAPI, employeeAPI, apiHelpers } from '../services/api';
 import DataTable from '../components/DataTable';
@@ -43,6 +45,7 @@ const calculateExperience = (licenseDate) => {
 };
 
 const VehicleForm = () => {
+  const { can: suiteCan } = useSuiteAuth();
   // Simple validation system with notifications
   const [isValidating, setIsValidating] = useState(false);
 
@@ -1842,7 +1845,7 @@ const VehicleForm = () => {
       {/* Form Section */}
       <div className="vehicle-form">
         <form onSubmit={handleSubmit} noValidate>
-          <div className="form-sections">
+          <FormWizard steps={[{ title: 'Customer & project', description: 'Customer, project, location and site.', sections: 1, icon: 'building' }, { title: 'Vehicle & vendor', description: 'Registration, vendor, driver, vehicle code and RC.', sections: 1, icon: 'users' }, { title: 'Specifications', description: 'Chassis, model, body, fuel, stage and KMs.', sections: 1, icon: 'chart' }, { title: 'Vehicle photos', description: 'Photos from all angles (optional).', sections: 1, icon: 'doc' }, { title: 'Service & compliance', description: 'Servicing, insurance, fitness, pollution, tax and passes.', sections: 1, icon: 'receipt' }]} submitLabel={editingVehicle ? 'Update Vehicle' : 'Add Vehicle'} isSubmitting={isSubmitting} resetKey={editingVehicle?.VehicleID ?? 'new'}>
 
 
 
@@ -1943,6 +1946,11 @@ const VehicleForm = () => {
                     style={{ backgroundColor: '#f5f5f5', cursor: 'not-allowed' }}
                   />
                 </div>
+              </div>
+            </div>
+            <div className="form-section">
+              <h4>Vehicle & vendor</h4>
+              <div className="form-grid">
                 {/* Vehicle Basic Info - Simple Straight Line */}
                 <div className="form-field">
                   <label className="form-field-label">
@@ -2100,6 +2108,11 @@ const VehicleForm = () => {
                   isEditing={!!editingVehicle}
                   entityType="vehicles"
                 />
+              </div>
+            </div>
+            <div className="form-section">
+              <h4>Specifications</h4>
+              <div className="form-grid">
                 {renderFormField('Vehicle Chassis No.', 'VehicleChasisNo', 'text', { placeholder: 'Chassis number' }, true)}
                 {renderFormField('Vehicle Model', 'VehicleModel', 'text', { placeholder: 'Vehicle model' }, true)}
                 {renderFormField('Type of Body', 'TypeOfBody', 'select', { values: ['Open', 'CBD', 'Container'] }, true)}
@@ -2131,6 +2144,11 @@ const VehicleForm = () => {
                   entityType="vehicles"
                 />
 
+              </div>
+            </div>
+            <div className="form-section">
+              <h4>Vehicle photos</h4>
+              <div className="form-grid">
                 {/* Multiple Vehicle Photos Section */}
                 <div className="form-field full-width">
                   <label className="form-field-label">
@@ -2231,6 +2249,11 @@ const VehicleForm = () => {
                   </small>
                 </div>
 
+              </div>
+            </div>
+            <div className="form-section">
+              <h4>Service & compliance</h4>
+              <div className="form-grid">
                 {renderFormField('Last Servicing', 'LastServicing', 'date', {})}
                 <DocumentUpload
                   label="Service Bill Photo"
@@ -2344,14 +2367,7 @@ const VehicleForm = () => {
               </div>
             </div>
 
-          </div>
-
-          {/* Form Actions */}
-          <div className="form-actions">
-            <button type="submit" disabled={isSubmitting} className="submit-btn">
-              {isSubmitting ? 'Processing...' : editingVehicle ? 'Update Vehicle' : 'Add Vehicle'}
-            </button>
-          </div>
+          </FormWizard>
         </form>
       </div>
 
@@ -2459,10 +2475,10 @@ const VehicleForm = () => {
         title="📋 Vehicle Master List"
         data={vehicles}
         columns={vehicleColumns}
-        onEdit={handleEdit}
-        onDelete={handleDelete}
-        onBulkDelete={handleBulkDelete}
-        bulkSelectable={true}
+        onEdit={suiteCan('tms.vehicle.edit') ? handleEdit : undefined}
+        onDelete={suiteCan('tms.vehicle.delete') ? handleDelete : undefined}
+        onBulkDelete={suiteCan('tms.vehicle.delete') ? handleBulkDelete : undefined}
+        bulkSelectable={suiteCan('tms.vehicle.delete')}
         isLoading={isLoading}
         keyField="VehicleID"
         emptyMessage="No vehicles found. Add your first vehicle above."

@@ -41,6 +41,7 @@
 
 /* brand */
 .s-brand { display: inline-flex; align-items: center; gap: var(--s-space-2); color: var(--s-text); text-decoration: none; }
+.s-brand__logo { height: 32px; width: auto; object-fit: contain; display: block; }
 .s-brand__mark {
   width: 30px; height: 30px; border-radius: var(--s-radius);
   display: grid; place-items: center;

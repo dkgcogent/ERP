@@ -128,10 +128,10 @@ const Header: React.FC<HeaderProps> = ({ onToggleSidebar, sidebarOpen = true }) 
       <Link
         key="home"
         color="inherit"
-        href="/dashboard"
+        href={user?.role === "employee" ? "/tasks/my" : "/dashboard"}
         onClick={(e) => {
           e.preventDefault();
-          navigate('/dashboard');
+          navigate(user?.role === "employee" ? "/tasks/my" : "/dashboard");
         }}
         sx={{
           textDecoration: 'none',
@@ -226,7 +226,7 @@ const Header: React.FC<HeaderProps> = ({ onToggleSidebar, sidebarOpen = true }) 
               mr: 2,
               color: 'text.secondary',
               '&:hover': {
-                backgroundColor: alpha('#667eea', 0.08),
+                backgroundColor: alpha('#1f4fd1', 0.08),
               },
             }}
           >
@@ -241,7 +241,7 @@ const Header: React.FC<HeaderProps> = ({ onToggleSidebar, sidebarOpen = true }) 
               color: 'text.primary',
               mb: 0.5,
               fontWeight: 700,
-              background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+              background: 'linear-gradient(135deg, #1f4fd1 0%, #17398f 100%)',
               backgroundClip: 'text',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
@@ -267,19 +267,19 @@ const Header: React.FC<HeaderProps> = ({ onToggleSidebar, sidebarOpen = true }) 
             alignItems: 'center',
             width: 300,
             mr: 2,
-            backgroundColor: alpha('#667eea', 0.05),
+            backgroundColor: alpha('#1f4fd1', 0.05),
             border: '1px solid',
-            borderColor: alpha('#667eea', 0.1),
+            borderColor: alpha('#1f4fd1', 0.1),
             borderRadius: 2,
             transition: 'all 0.2s',
             '&:hover': {
-              borderColor: alpha('#667eea', 0.3),
-              backgroundColor: alpha('#667eea', 0.08),
+              borderColor: alpha('#1f4fd1', 0.3),
+              backgroundColor: alpha('#1f4fd1', 0.08),
             },
             '&:focus-within': {
-              borderColor: '#667eea',
+              borderColor: '#1f4fd1',
               backgroundColor: 'white',
-              boxShadow: '0 0 0 3px rgba(102, 126, 234, 0.1)',
+              boxShadow: '0 0 0 3px rgba(31, 79, 209, 0.1)',
             },
           }}
         >
@@ -302,7 +302,7 @@ const Header: React.FC<HeaderProps> = ({ onToggleSidebar, sidebarOpen = true }) 
             sx={{
               position: 'relative',
               '&:hover': {
-                backgroundColor: alpha('#667eea', 0.08),
+                backgroundColor: alpha('#1f4fd1', 0.08),
               },
             }}
           >
@@ -335,10 +335,10 @@ const Header: React.FC<HeaderProps> = ({ onToggleSidebar, sidebarOpen = true }) 
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              background: 'linear-gradient(135deg, #667eea08, #764ba208)',
+              background: 'linear-gradient(135deg, #1f4fd108, #17398f08)',
             }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <NotificationsIcon sx={{ color: '#667eea', fontSize: 20 }} />
+                <NotificationsIcon sx={{ color: '#1f4fd1', fontSize: 20 }} />
                 <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1rem' }}>
                   Notifications
                 </Typography>
@@ -360,7 +360,7 @@ const Header: React.FC<HeaderProps> = ({ onToggleSidebar, sidebarOpen = true }) 
               </Box>
               {unreadCount > 0 && (
                 <Tooltip title="Mark all as read">
-                  <IconButton size="small" onClick={handleMarkAllRead} sx={{ color: '#667eea' }}>
+                  <IconButton size="small" onClick={handleMarkAllRead} sx={{ color: '#1f4fd1' }}>
                     <DoneAllIcon fontSize="small" />
                   </IconButton>
                 </Tooltip>
@@ -395,10 +395,10 @@ const Header: React.FC<HeaderProps> = ({ onToggleSidebar, sidebarOpen = true }) 
                         py: 1.5,
                         px: 2,
                         alignItems: 'flex-start',
-                        backgroundColor: notification.isRead ? 'transparent' : alpha('#667eea', 0.04),
-                        borderLeft: notification.isRead ? '3px solid transparent' : '3px solid #667eea',
+                        backgroundColor: notification.isRead ? 'transparent' : alpha('#1f4fd1', 0.04),
+                        borderLeft: notification.isRead ? '3px solid transparent' : '3px solid #1f4fd1',
                         '&:hover': {
-                          backgroundColor: alpha('#667eea', 0.08),
+                          backgroundColor: alpha('#1f4fd1', 0.08),
                         },
                       }}
                     >
@@ -407,7 +407,7 @@ const Header: React.FC<HeaderProps> = ({ onToggleSidebar, sidebarOpen = true }) 
                           width: 36, height: 36, flexShrink: 0,
                           background: notification.templateName?.includes('Birthday')
                             ? 'linear-gradient(135deg, #f093fb, #f5576c)'
-                            : 'linear-gradient(135deg, #667eea, #764ba2)',
+                            : 'linear-gradient(135deg, #1f4fd1, #17398f)',
                           fontSize: '1rem'
                         }}>
                           {notification.templateName?.includes('Birthday') ? '🎂' : '🔔'}
@@ -442,14 +442,14 @@ const Header: React.FC<HeaderProps> = ({ onToggleSidebar, sidebarOpen = true }) 
                           >
                             {notification.content}
                           </Typography>
-                          <Typography variant="caption" sx={{ color: '#667eea', fontSize: '0.68rem', mt: 0.3, display: 'block' }}>
+                          <Typography variant="caption" sx={{ color: '#1f4fd1', fontSize: '0.68rem', mt: 0.3, display: 'block' }}>
                             {notification.sentDate} {notification.sentTime}
                           </Typography>
                         </Box>
                         {!notification.isRead && (
                           <Box sx={{
                             width: 8, height: 8, borderRadius: '50%',
-                            backgroundColor: '#667eea',
+                            backgroundColor: '#1f4fd1',
                             mt: 0.5, flexShrink: 0,
                           }} />
                         )}
@@ -488,7 +488,7 @@ const Header: React.FC<HeaderProps> = ({ onToggleSidebar, sidebarOpen = true }) 
                 sx={{
                   width: 40,
                   height: 40,
-                  background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                  background: 'linear-gradient(135deg, #1f4fd1 0%, #17398f 100%)',
                   border: '2px solid white',
                   boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
                 }}

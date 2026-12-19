@@ -241,7 +241,7 @@ const ComplianceForm: React.FC = () => {
                                             <TableCell><Chip label={`${months[r.month - 1]} ${r.year}`} size="small" variant="outlined" /></TableCell>
                                             <TableCell><Typography variant="body2">₹{Number(r.gross_wages).toLocaleString('en-IN')}</Typography></TableCell>
                                             <TableCell><Typography variant="body2" color="#2563eb" fontWeight={600}>₹{Number(r.esi_employee_contribution).toLocaleString('en-IN')}</Typography></TableCell>
-                                            <TableCell><Typography variant="body2" color="#7c3aed" fontWeight={600}>₹{Number(r.esi_employer_contribution).toLocaleString('en-IN')}</Typography></TableCell>
+                                            <TableCell><Typography variant="body2" color="#1f4fd1" fontWeight={600}>₹{Number(r.esi_employer_contribution).toLocaleString('en-IN')}</Typography></TableCell>
                                             <TableCell><Typography variant="body2" fontWeight={700}>₹{Number(r.total_contribution).toLocaleString('en-IN')}</Typography></TableCell>
                                             <TableCell><Typography variant="body2">{r.payment_date ? new Date(r.payment_date).toLocaleDateString('en-IN') : '-'}</Typography></TableCell>
                                             <TableCell><Chip label={r.status} size="small" color={statusColor(r.status)} /></TableCell>
@@ -286,7 +286,7 @@ const ComplianceForm: React.FC = () => {
                                             <TableCell><Chip label={`${months[r.month - 1]} ${r.year}`} size="small" variant="outlined" /></TableCell>
                                             <TableCell>₹{Number(r.basic_salary).toLocaleString('en-IN')}</TableCell>
                                             <TableCell><Typography color="#2563eb" fontWeight={600}>₹{Number(r.pf_employee_contribution).toLocaleString('en-IN')}</Typography></TableCell>
-                                            <TableCell><Typography color="#7c3aed" fontWeight={600}>₹{Number(r.pf_employer_contribution).toLocaleString('en-IN')}</Typography></TableCell>
+                                            <TableCell><Typography color="#1f4fd1" fontWeight={600}>₹{Number(r.pf_employer_contribution).toLocaleString('en-IN')}</Typography></TableCell>
                                             <TableCell><Typography color="#d97706">₹{Number(r.eps_contribution).toLocaleString('en-IN')}</Typography></TableCell>
                                             <TableCell><Typography fontWeight={700}>₹{Number(r.total_contribution).toLocaleString('en-IN')}</Typography></TableCell>
                                             <TableCell><Chip label={r.status} size="small" color={statusColor(r.status)} /></TableCell>

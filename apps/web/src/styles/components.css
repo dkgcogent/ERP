@@ -130,3 +130,30 @@
   .s-tabs { margin: 0 calc(var(--s-space-4) * -1) var(--s-space-4); padding: 0 var(--s-space-4); }
   .s-dialog__foot .s-btn { flex: 1; }
 }
+
+/* Form error navigation (lib/formErrorNav.ts) — shared by TMS, HRMS, Finance */
+[data-fe-error] input:not([type=hidden]):not([type=radio]):not([type=checkbox]),
+[data-fe-error] select, [data-fe-error] textarea,
+input[data-fe-error], select[data-fe-error], textarea[data-fe-error] {
+  border-color: #dc2626 !important; background-color: #fffbfb !important;
+}
+[data-fe-error] .MuiOutlinedInput-notchedOutline { border-color: #dc2626 !important; border-width: 2px !important; }
+[data-fe-error] .MuiInputLabel-root, [data-fe-error] .MuiFormLabel-root { color: #dc2626 !important; }
+.document-upload[data-fe-error], .upload-container[data-fe-error], [data-fe-error].doc-upload-box {
+  border: 1px dashed #dc2626 !important; background: #fef2f2 !important;
+}
+[data-fe-error]:has(input[type=radio]) label:has(> input[type=radio]) { border-color: #fca5a5 !important; }
+.fe-msg {
+  display: flex; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 12px; font-weight: 500;
+  color: #dc2626; line-height: 1.35;
+}
+.fe-msg::before { content: '!'; display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 50%;
+  background: #dc2626; color: #fff; font-size: 10px; font-weight: 700; flex: none; }
+h2[data-fe-count]::after, h3[data-fe-count]::after, h4[data-fe-count]::after, legend[data-fe-count]::after,
+.form-section h2[data-fe-count]::after, .form-section h3[data-fe-count]::after,
+.section-title[data-fe-count]::after, .form-section-title[data-fe-count]::after {
+  content: attr(data-fe-count) !important; display: inline-flex !important; align-items: center;
+  margin-left: auto; padding: 2px 10px; border-radius: 999px; background: #fef2f2; color: #dc2626;
+  border: 1px solid #fecaca; font-size: 12px; font-weight: 600; line-height: 18px; position: static !important;
+  width: auto !important; height: auto !important;
+}

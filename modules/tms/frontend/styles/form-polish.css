@@ -1,0 +1,104 @@
+/* Professional look for every TMS form (UI only). Loaded after the legacy CSS so it wins ties.
+   Scoped to .mod-tms by the build (postcss-prefix-selector). */
+
+/* ---- Field labels ---- */
+.form-field-label,
+.form-group > label,
+.form-field > label,
+.field-label {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #374151 !important;
+  letter-spacing: 0.01em;
+  margin-bottom: 6px !important;
+}
+.required-indicator,
+.required { color: #dc2626 !important; }
+
+/* ---- Inputs, selects, textareas ---- */
+form input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='submit']):not([type='button']):not(.time-input-container *):not(.search-input):not(.dropdown-search *):not(.export-search-input),
+form select:not(.period-select),
+form textarea,
+.form-input {
+  height: 40px;
+  padding: 0 14px !important;
+  font-size: 14px !important;
+  color: #111827 !important;
+  background: #fff !important;
+  border: 1px solid #d1d5db !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  width: 100%;
+  box-sizing: border-box;
+}
+form textarea { height: auto; min-height: 88px; padding: 10px 14px !important; line-height: 1.5; }
+form input::placeholder,
+form textarea::placeholder { color: #9ca3af !important; font-size: 13.5px; }
+
+form input:hover:not(:disabled):not([readonly]),
+form select:hover:not(:disabled),
+form textarea:hover:not(:disabled) { border-color: #9ca3af !important; }
+
+form input:focus,
+form select:focus,
+form textarea:focus,
+.form-input:focus {
+  outline: none !important;
+  border-color: #1f4fd1 !important;
+  box-shadow: 0 0 0 3px rgba(31, 79, 209, 0.15) !important;
+}
+
+form input:disabled,
+form input[readonly],
+form select:disabled,
+form textarea[readonly] {
+  background: #f3f4f6 !important;
+  color: #6b7280 !important;
+  cursor: not-allowed;
+}
+
+/* ---- Validation states (from fieldGuard.ts and the forms' own .error class) ---- */
+.tms-invalid,
+.form-input.error,
+input.error,
+select.error {
+  border-color: #dc2626 !important;
+  background: #fffafa !important;
+}
+.tms-invalid:focus,
+.form-input.error:focus { box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15) !important; }
+.tms-valid { border-color: #16a34a !important; }
+
+.tms-field-hint,
+.form-field-error {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px !important;
+  font-weight: 500;
+  color: #dc2626 !important;
+  line-height: 1.35;
+}
+
+/* ---- Section cards ---- */
+.form-section,
+.section-card {
+  border: 1px solid #e5e7eb !important;
+  border-radius: 4px !important;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04) !important;
+}
+.form-section h2,
+.form-section h3,
+.section-title {
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  color: #111827 !important;
+}
+
+/* ---- Buttons inside forms ---- */
+form button[type='submit'] {
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+  font-weight: 600 !important;
+  border-radius: 4px !important;
+}

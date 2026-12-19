@@ -28,6 +28,10 @@ import {
 import { useNavigate } from '@hrms/router';
 import { apiService, getPublicUrl } from '../../services/api';
 
+// Hidden on request: profile is view-only and has no emergency contact section.
+const SHOW_EDIT_PROFILE = false;
+const SHOW_EMERGENCY_CONTACT = false;
+
 interface EmployeeProfile {
   id: number;
   employeeId: string;
@@ -61,6 +65,9 @@ interface EmployeeProfile {
 const ProfileUpdateForm: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [editMode, setEditMode] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const clearError = (field: string) =>
+    setErrors(prev => (prev[field] ? (({ [field]: _, ...rest }) => rest)(prev) : prev));
   const [snackbar, setSnackbar] = useState({
     open: false,
     message: '',
@@ -167,6 +174,7 @@ const ProfileUpdateForm: React.FC = () => {
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement> | any
   ) => {
     const value = event.target.value;
+    clearError(field as string);
     setProfile(prev => ({
       ...prev,
       [field]: value
@@ -177,6 +185,7 @@ const ProfileUpdateForm: React.FC = () => {
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
     const value = event.target.value.replace(/\D/g, '').slice(0, 10);
+    clearError(field);
     setProfile(prev => ({
       ...prev,
       [field]: value
@@ -187,6 +196,7 @@ const ProfileUpdateForm: React.FC = () => {
 
   const handlePincodeChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value.replace(/\D/g, '').slice(0, 6);
+    clearError('pincode');
     setProfile(prev => ({ ...prev, pincode: value }));
 
     if (value.length === 6) {
@@ -227,44 +237,74 @@ const ProfileUpdateForm: React.FC = () => {
     }
   };
 
-  const validateForm = () => {
-    const errors: string[] = [];
+  const validateForm = (): Record<string, string> => {
+    const e: Record<string, string> = {};
+    const v = (x?: string | null) => (x || '').trim();
+    const NAME = /^[A-Za-z][A-Za-z .'-]{1,49}$/;
+    const PLACE = /^[A-Za-z][A-Za-z .()-]{1,49}$/;
+    const MOBILE = /^[6-9][0-9]{9}$/;
+    const PLACEHOLDER = /^(n\/?a|na|none|null|-+|\.+)$/i;
 
-    if (!profile.firstName?.trim()) errors.push('First Name is required');
-    if (!profile.lastName?.trim()) errors.push('Last Name is required');
-    if (!profile.mobile?.trim()) errors.push('Mobile number is required');
-    if (!profile.address?.trim()) errors.push('Address is required');
-    if (!profile.city?.trim()) errors.push('City is required');
-    if (!profile.state?.trim()) errors.push('State is required');
-    if (!profile.pincode?.trim()) errors.push('Pincode is required');
-    if (!profile.emergencyContactName?.trim()) errors.push('Emergency Contact Name is required');
-    if (!profile.emergencyContactNumber?.trim()) errors.push('Emergency Contact Number is required');
+    if (!v(profile.firstName)) e.firstName = 'First name is required';
+    else if (!NAME.test(v(profile.firstName))) e.firstName = 'Use letters only (2-50), no email or numbers';
 
-    // Mobile validation
-    const mobileRegex = /^[0-9]{10}$/;
-    if (profile.mobile && !mobileRegex.test(profile.mobile)) {
-      errors.push('Please enter a valid 10-digit mobile number');
+    if (!v(profile.lastName)) e.lastName = 'Last name is required';
+    else if (!NAME.test(v(profile.lastName))) e.lastName = 'Use letters only (2-50)';
+
+    if (!v(profile.mobile)) e.mobile = 'Mobile number is required';
+    else if (!MOBILE.test(v(profile.mobile))) e.mobile = 'Enter a valid 10-digit mobile starting with 6-9';
+
+    if (v(profile.alternateNumber)) {
+      if (!MOBILE.test(v(profile.alternateNumber))) e.alternateNumber = 'Enter a valid 10-digit number starting with 6-9';
+      else if (v(profile.alternateNumber) === v(profile.mobile)) e.alternateNumber = 'Must be different from mobile number';
     }
 
-    if (profile.alternateNumber && !mobileRegex.test(profile.alternateNumber)) {
-      errors.push('Please enter a valid 10-digit alternate number');
-    }
+    if (v(profile.bloodGroup) && !/^(A|B|AB|O)[+-]$/i.test(v(profile.bloodGroup).replace(/\s|ve$/gi, '')))
+      e.bloodGroup = 'Use A+, A-, B+, B-, AB+, AB-, O+ or O-';
 
-    if (profile.emergencyContactNumber && !mobileRegex.test(profile.emergencyContactNumber)) {
-      errors.push('Please enter a valid 10-digit emergency contact number');
-    }
+    if (!v(profile.address)) e.address = 'Address is required';
+    else if (v(profile.address).length < 10 || PLACEHOLDER.test(v(profile.address))) e.address = 'Enter the full address (at least 10 characters)';
 
-    return errors;
+    if (!v(profile.city) || PLACEHOLDER.test(v(profile.city))) e.city = 'City is required';
+    else if (!PLACE.test(v(profile.city))) e.city = 'Use letters only';
+
+    if (!v(profile.state) || PLACEHOLDER.test(v(profile.state))) e.state = 'State is required';
+    else if (!PLACE.test(v(profile.state))) e.state = 'Use letters only';
+
+    if (!v(profile.pincode)) e.pincode = 'Pincode is required';
+    else if (!/^[1-9][0-9]{5}$/.test(v(profile.pincode))) e.pincode = 'Enter a valid 6-digit pincode';
+
+    if (SHOW_EMERGENCY_CONTACT) {
+    if (!v(profile.emergencyContactName)) e.emergencyContactName = 'Emergency contact name is required';
+    else if (!NAME.test(v(profile.emergencyContactName))) e.emergencyContactName = 'Use letters only (2-50)';
+
+    if (!v(profile.emergencyContactNumber)) e.emergencyContactNumber = 'Emergency contact number is required';
+    else if (!MOBILE.test(v(profile.emergencyContactNumber))) e.emergencyContactNumber = 'Enter a valid 10-digit number starting with 6-9';
+    else if (v(profile.emergencyContactNumber) === v(profile.mobile)) e.emergencyContactNumber = 'Must be different from your own mobile number';
+
+    if (!v(profile.emergencyContactRelation)) e.emergencyContactRelation = 'Relationship is required';
+    else if (!/^[A-Za-z][A-Za-z ]{1,29}$/.test(v(profile.emergencyContactRelation))) e.emergencyContactRelation = 'Use letters only, e.g. Father';
+
+    }
+    return e;
   };
+
+  // Props for a field's inline error (only shown while editing).
+  const fieldError = (field: string, hint = '') => ({
+    error: editMode && Boolean(errors[field]),
+    helperText: (editMode && errors[field]) || hint,
+  });
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
 
-    const validationErrors = validateForm();
+    const fieldErrors = validateForm();
+    setErrors(fieldErrors);
+    const validationErrors = Object.values(fieldErrors);
     if (validationErrors.length > 0) {
       setSnackbar({
         open: true,
-        message: 'Please fix the following errors:\n' + validationErrors.join('\n'),
+        message: 'Please fix the highlighted fields:\n' + validationErrors.join('\n'),
         severity: 'error'
       });
       return;
@@ -310,6 +350,7 @@ const ProfileUpdateForm: React.FC = () => {
 
   const handleCancel = () => {
     setProfile(originalProfile);
+    setErrors({});
     setEditMode(false);
   };
 
@@ -323,7 +364,7 @@ const ProfileUpdateForm: React.FC = () => {
         <Typography variant="h4" component="h1" sx={{ fontWeight: 'bold' }}>
           My Profile
         </Typography>
-        {!editMode && (
+        {SHOW_EDIT_PROFILE && !editMode && (
           <Button
             variant="contained"
             startIcon={<EditIcon />}
@@ -334,7 +375,7 @@ const ProfileUpdateForm: React.FC = () => {
         )}
       </Box>
       <Paper elevation={2} sx={{ p: 3 }}>
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} noValidate>
           <Grid container spacing={3}>
             {/* Profile Photo Section */}
             <Grid sx={{ textAlign: 'center', mb: 2 }} size={12}>
@@ -390,6 +431,7 @@ const ProfileUpdateForm: React.FC = () => {
                 required
                 value={profile.firstName}
                 onChange={handleInputChange('firstName')}
+                {...fieldError('firstName')}
                 InputProps={{ readOnly: !editMode }}
                 variant={editMode ? "outlined" : "standard"}
               />
@@ -406,6 +448,7 @@ const ProfileUpdateForm: React.FC = () => {
                 required
                 value={profile.lastName}
                 onChange={handleInputChange('lastName')}
+                {...fieldError('lastName')}
                 InputProps={{ readOnly: !editMode }}
                 variant={editMode ? "outlined" : "standard"}
               />
@@ -441,8 +484,7 @@ const ProfileUpdateForm: React.FC = () => {
                 onChange={handleMobileChange('mobile')}
                 inputProps={{ maxLength: 10, inputMode: 'numeric', pattern: '[0-9]*' }}
                 InputProps={{ readOnly: !editMode }}
-                error={Boolean(profile.mobile && profile.mobile.length > 0 && profile.mobile.length !== 10)}
-                helperText={editMode && profile.mobile && profile.mobile.length !== 10 ? 'Mobile number must be 10 digits' : ''}
+                {...fieldError('mobile')}
                 variant={editMode ? "outlined" : "standard"}
               />
             </Grid>
@@ -459,8 +501,7 @@ const ProfileUpdateForm: React.FC = () => {
                 onChange={handleMobileChange('alternateNumber')}
                 inputProps={{ maxLength: 10, inputMode: 'numeric', pattern: '[0-9]*' }}
                 InputProps={{ readOnly: !editMode }}
-                error={Boolean(profile.alternateNumber && profile.alternateNumber.length > 0 && profile.alternateNumber.length !== 10)}
-                helperText={editMode && profile.alternateNumber && profile.alternateNumber.length !== 10 ? 'Alternate number must be 10 digits' : ''}
+                {...fieldError('alternateNumber')}
                 variant={editMode ? "outlined" : "standard"}
               />
             </Grid>
@@ -582,6 +623,7 @@ const ProfileUpdateForm: React.FC = () => {
                 label="Blood Group"
                 value={profile.bloodGroup || ''}
                 onChange={handleInputChange('bloodGroup')}
+                {...fieldError('bloodGroup', editMode ? 'e.g. B+' : '')}
                 InputProps={{ readOnly: !editMode }}
                 variant={editMode ? "outlined" : "standard"}
               />
@@ -604,6 +646,7 @@ const ProfileUpdateForm: React.FC = () => {
                 required
                 value={profile.address}
                 onChange={handleInputChange('address')}
+                {...fieldError('address')}
                 InputProps={{ readOnly: !editMode }}
                 variant={editMode ? "outlined" : "standard"}
               />
@@ -620,6 +663,7 @@ const ProfileUpdateForm: React.FC = () => {
                 required
                 value={profile.city}
                 onChange={handleInputChange('city')}
+                {...fieldError('city')}
                 InputProps={{ readOnly: !editMode }}
                 variant={editMode ? "outlined" : "standard"}
               />
@@ -636,6 +680,7 @@ const ProfileUpdateForm: React.FC = () => {
                 required
                 value={profile.state}
                 onChange={handleInputChange('state')}
+                {...fieldError('state')}
                 InputProps={{ readOnly: !editMode }}
                 variant={editMode ? "outlined" : "standard"}
               />
@@ -661,11 +706,12 @@ const ProfileUpdateForm: React.FC = () => {
                     </InputAdornment>
                   ) : null,
                 }}
-                helperText={pincodeLoading ? 'Fetching city & state...' : ''}
+                {...fieldError('pincode', pincodeLoading ? 'Fetching city & state...' : '')}
                 variant={editMode ? "outlined" : "standard"}
               />
             </Grid>
 
+            {SHOW_EMERGENCY_CONTACT && (<>
             {/* Emergency Contact */}
             <Grid size={12}>
               <Typography variant="h6" gutterBottom sx={{ mt: 2 }}>
@@ -685,6 +731,7 @@ const ProfileUpdateForm: React.FC = () => {
                 required
                 value={profile.emergencyContactName}
                 onChange={handleInputChange('emergencyContactName')}
+                {...fieldError('emergencyContactName')}
                 InputProps={{ readOnly: !editMode }}
                 variant={editMode ? "outlined" : "standard"}
               />
@@ -703,8 +750,7 @@ const ProfileUpdateForm: React.FC = () => {
                 onChange={handleMobileChange('emergencyContactNumber')}
                 inputProps={{ maxLength: 10, inputMode: 'numeric', pattern: '[0-9]*' }}
                 InputProps={{ readOnly: !editMode }}
-                error={Boolean(profile.emergencyContactNumber && profile.emergencyContactNumber.length > 0 && profile.emergencyContactNumber.length !== 10)}
-                helperText={editMode && profile.emergencyContactNumber && profile.emergencyContactNumber.length !== 10 ? 'Emergency contact number must be 10 digits' : ''}
+                {...fieldError('emergencyContactNumber')}
                 variant={editMode ? "outlined" : "standard"}
               />
             </Grid>
@@ -720,10 +766,13 @@ const ProfileUpdateForm: React.FC = () => {
                 required
                 value={profile.emergencyContactRelation}
                 onChange={handleInputChange('emergencyContactRelation')}
+                {...fieldError('emergencyContactRelation')}
                 InputProps={{ readOnly: !editMode }}
                 variant={editMode ? "outlined" : "standard"}
               />
             </Grid>
+
+            </>)}
 
             {editMode && (
               <Grid size={12}>

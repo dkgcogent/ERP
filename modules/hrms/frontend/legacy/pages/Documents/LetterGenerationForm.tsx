@@ -5,7 +5,6 @@ import {
   Paper,
   Typography,
   Button,
-  Grid,
   TextField,
   Alert,
   Snackbar,
@@ -17,6 +16,7 @@ import {
   Switch,
   Chip,
 } from '@mui/material';
+import Grid from '../../components/Common/CompatGrid';
 import {
   Print as PrintIcon,
   Clear as ClearIcon,
@@ -637,7 +637,7 @@ const LetterGenerationForm: React.FC = () => {
 
                 {/* Toggle Switch */}
                 <Grid item xs={12}>
-                  <Box sx={{ my: 1, display: 'flex', alignItems: 'center', gap: 1, backgroundColor: 'rgba(102, 126, 234, 0.05)', p: 1.5, borderRadius: 2, border: '1px solid rgba(102, 126, 234, 0.1)' }}>
+                  <Box sx={{ my: 1, display: 'flex', alignItems: 'center', gap: 1, backgroundColor: 'rgba(31, 79, 209, 0.05)', p: 1.5, borderRadius: 2, border: '1px solid rgba(31, 79, 209, 0.1)' }}>
                     <FormControlLabel
                       control={
                         <Switch
@@ -648,7 +648,7 @@ const LetterGenerationForm: React.FC = () => {
                       }
                       label={
                         <Box>
-                          <Typography variant="body2" sx={{ fontWeight: 'bold', color: '#667eea' }}>Use Salary Breakup Calculator</Typography>
+                          <Typography variant="body2" sx={{ fontWeight: 'bold', color: '#1f4fd1' }}>Use Salary Breakup Calculator</Typography>
                           <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 0.2 }}>Calculates Gross, Deductions, PF, ESI, Gratuity & CTC automatically.</Typography>
                         </Box>
                       }

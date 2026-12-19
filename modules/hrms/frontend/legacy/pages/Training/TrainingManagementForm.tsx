@@ -140,7 +140,7 @@ const TrainingManagementForm: React.FC = () => {
         { label: 'Total Programs', value: programs.length, color: '#2563eb', bg: '#dbeafe', icon: <AssignmentIcon /> },
         { label: 'Active/Ongoing', value: programs.filter(p => p.status === 'ONGOING' || p.status === 'SCHEDULED').length, color: '#d97706', bg: '#fef3c7', icon: <OngoingIcon /> },
         { label: 'Completed', value: programs.filter(p => p.status === 'COMPLETED').length, color: '#059669', bg: '#d1fae5', icon: <CompletedIcon /> },
-        { label: 'Total Enrollments', value: enrollments.length, color: '#7c3aed', bg: '#ede9fe', icon: <PersonIcon /> },
+        { label: 'Total Enrollments', value: enrollments.length, color: '#1f4fd1', bg: '#ede9fe', icon: <PersonIcon /> },
     ];
 
     return (
@@ -240,7 +240,7 @@ const TrainingManagementForm: React.FC = () => {
                                         <TableRow key={e.id} hover>
                                             <TableCell>
                                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                                    <Avatar sx={{ width: 32, height: 32, bgcolor: '#7c3aed', fontSize: 12 }}>
+                                                    <Avatar sx={{ width: 32, height: 32, bgcolor: '#1f4fd1', fontSize: 12 }}>
                                                         {(e.employee_name || 'E').charAt(0)}
                                                     </Avatar>
                                                     <Box>
@@ -297,7 +297,7 @@ const TrainingManagementForm: React.FC = () => {
             {/* Enrollment Dialog */}
             {tab === 1 && (
                 <Dialog open={openDialog} onClose={() => { setOpenDialog(false); resetForms(); }} maxWidth="sm" fullWidth>
-                    <DialogTitle sx={{ background: 'linear-gradient(135deg, #7c3aed, #5b21b6)', color: 'white', display: 'flex', justifyContent: 'space-between' }}>
+                    <DialogTitle sx={{ background: 'linear-gradient(135deg, #1f4fd1, #5b21b6)', color: 'white', display: 'flex', justifyContent: 'space-between' }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><EnrollIcon /> {editingItem ? 'Update Enrollment' : 'Enroll Employee'}</Box>
                         <IconButton onClick={() => { setOpenDialog(false); resetForms(); }} sx={{ color: 'white' }}><CloseIcon /></IconButton>
                     </DialogTitle>
@@ -310,7 +310,7 @@ const TrainingManagementForm: React.FC = () => {
                     </DialogContent>
                     <DialogActions sx={{ p: 2, gap: 1 }}>
                         <Button variant="outlined" onClick={() => { setOpenDialog(false); resetForms(); }}>Cancel</Button>
-                        <Button variant="contained" onClick={handleSaveEnrollment} sx={{ background: 'linear-gradient(135deg, #7c3aed, #5b21b6)' }}>
+                        <Button variant="contained" onClick={handleSaveEnrollment} sx={{ background: 'linear-gradient(135deg, #1f4fd1, #5b21b6)' }}>
                             {editingItem ? 'Update' : 'Enroll'}
                         </Button>
                     </DialogActions>

@@ -1405,12 +1405,17 @@ const PayrollForm: React.FC = () => {
   };
 
   const handleViewPdf = (payslipId: number) => {
-    window.open(`${API_BASE_URL}/api/hrms/payroll/${payslipId}/pdf`, '_blank');
+    // Open in a new tab with the login token (a plain link gets 401).
+    const tab = window.open("", "_blank");
+    fetch(`${API_BASE_URL}/api/hrms/payroll/${payslipId}/pdf`, { headers: { Authorization: `Bearer ${localStorage.getItem("authToken") || ""}` } })
+      .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.blob(); })
+      .then(b => { const u = URL.createObjectURL(b); if (tab) tab.location.href = u; else window.open(u, "_blank"); setTimeout(() => URL.revokeObjectURL(u), 60000); })
+      .catch(() => { tab?.close(); alert("Failed to open payslip PDF. Please try again."); });
   };
 
   const handleDownloadPdf = async (payslipId: number, empName: string) => {
     try {
-      const res = await fetch(`${API_BASE_URL}/api/hrms/payroll/${payslipId}/pdf`);
+      const res = await fetch(`${API_BASE_URL}/api/hrms/payroll/${payslipId}/pdf`, { headers: { Authorization: `Bearer ${localStorage.getItem("authToken") || ""}` } });
       if (!res.ok) throw new Error('Failed to fetch PDF');
       const blob = await res.blob();
       const url = window.URL.createObjectURL(blob);
@@ -1576,12 +1581,17 @@ const PayrollForm: React.FC = () => {
       </Box>
 
       {/* Date Range Selection Controls */}
-      <Paper elevation={2} sx={{ p: 3, mb: 4, borderRadius: 2 }}>
-        <Typography variant="h6" gutterBottom sx={{ fontWeight: 'bold', color: 'primary.main', mb: 2 }}>
-          Select Date Range for Bulk Processing
-        </Typography>
-        <Grid container spacing={3} alignItems="center">
-          <Grid size={{ xs: 12, md: 4 }}>
+      <Paper elevation={0} sx={{ p: 3, mb: 4, borderRadius: 2, border: "1px solid", borderColor: "divider" }}>
+        <Box sx={{ mb: 2.5, pb: 1.5, borderBottom: "1px solid", borderColor: "divider" }}>
+          <Typography sx={{ fontSize: 16, fontWeight: 600, color: "text.primary" }}>
+            Payroll period
+          </Typography>
+          <Typography sx={{ fontSize: 13, color: "text.secondary", mt: 0.25 }}>
+            Choose the date range, then generate payroll and payslips for all active employees.
+          </Typography>
+        </Box>
+        <Grid container spacing={2.5} alignItems="center">
+          <Grid size={{ xs: 12, sm: 6, md: 3.5 }}>
             <TextField
               fullWidth
               label="From Date"
@@ -1593,7 +1603,7 @@ const PayrollForm: React.FC = () => {
               disabled={summaryStats.completed}
             />
           </Grid>
-          <Grid size={{ xs: 12, md: 4 }}>
+          <Grid size={{ xs: 12, sm: 6, md: 3.5 }}>
             <TextField
               fullWidth
               label="To Date"
@@ -1605,25 +1615,10 @@ const PayrollForm: React.FC = () => {
               disabled={summaryStats.completed}
             />
           </Grid>
-          <Grid size={{ xs: 12, md: 4 }}>
-            <FormControl fullWidth>
-              <InputLabel id="bulk-status-label" shrink>Payroll Status</InputLabel>
-              <Select
-                labelId="bulk-status-label"
-                value={bulkStatus}
-                label="Payroll Status"
-                onChange={(e) => setBulkStatus(e.target.value as any)}
-                disabled={summaryStats.completed}
-              >
-                <MenuItem value="DRAFT">Draft</MenuItem>
-                <MenuItem value="PROCESSED">Processed</MenuItem>
-                <MenuItem value="PAID">Paid</MenuItem>
-              </Select>
-            </FormControl>
-          </Grid>
+          {/* Payroll Status selector removed on request; payroll is generated with the default status. */}
 
-          <Grid size={12}>
-            <Box sx={{ display: 'flex', justifyContent: 'flex-start', mt: 1 }}>
+          <Grid size={{ xs: 12, md: 5 }}>
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5, alignItems: "center", "& .MuiButton-root": { ml: 0, height: 56, py: 0, textTransform: "none", fontSize: 15, fontWeight: 600, borderRadius: 1.5 } }}>
               <Button
                 variant="contained"
                 size="large"
@@ -1635,12 +1630,7 @@ const PayrollForm: React.FC = () => {
                   py: 1.2,
                   fontWeight: 'bold',
                   fontSize: '1rem',
-                  background: 'linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)',
-                  boxShadow: '0 4px 12px rgba(30, 60, 114, 0.25)',
-                  '&:hover': {
-                    background: 'linear-gradient(135deg, #152954 0%, #1c3d75 100%)',
-                    boxShadow: '0 6px 16px rgba(30, 60, 114, 0.4)',
-                  }
+                  boxShadow: "none",
                 }}
               >
                 {isProcessing ? 'Processing...' : 'Generate Payroll'}

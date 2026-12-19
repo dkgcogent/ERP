@@ -1,34 +1,34 @@
 // @ts-nocheck
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-    Box,
-    Typography,
-    Paper,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
-    Button,
-    IconButton,
-    Tooltip,
-    TextField,
-    FormControl,
-    InputLabel,
-    Select,
-    MenuItem,
-    InputAdornment,
-    Grid,
-    Card,
-    CardContent,
-    Chip,
-    Avatar,
-    TablePagination,
-    Divider,
-    alpha,
-    ButtonGroup,
+  Box,
+  Typography,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Button,
+  IconButton,
+  Tooltip,
+  TextField,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  InputAdornment,
+  Card,
+  CardContent,
+  Chip,
+  Avatar,
+  TablePagination,
+  Divider,
+  alpha,
+  ButtonGroup,
 } from '@mui/material';
+import Grid from '../../components/Common/CompatGrid';
 import {
     Add as AddIcon,
     Edit as EditIcon,
@@ -250,12 +250,19 @@ const PayslipList: React.FC = () => {
     );
 
     const handleView = (payslipId: number) => {
-        window.open(`${API_BASE_URL}/api/hrms/payroll/${payslipId}/pdf`, '_blank');
+        // Open in a new tab with the login token (a plain link gets 401).
+        const tab = window.open("", "_blank");
+        fetch(`${API_BASE_URL}/api/hrms/payroll/${payslipId}/pdf`, { headers: { Authorization: `Bearer ${localStorage.getItem("authToken") || ""}` } })
+            .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.blob(); })
+            .then(b => { const u = URL.createObjectURL(b); if (tab) tab.location.href = u; else window.open(u, "_blank"); setTimeout(() => URL.revokeObjectURL(u), 60000); })
+            .catch(() => { tab?.close(); alert("Failed to open payslip PDF. Please try again."); });
     };
 
     const handleDownload = async (payslipId: number, employeeId: number, month: number, year: number) => {
         try {
-            const response = await fetch(`${API_BASE_URL}/api/hrms/payroll/${payslipId}/pdf`);
+            const response = await fetch(`${API_BASE_URL}/api/hrms/payroll/${payslipId}/pdf`, {
+                headers: { Authorization: `Bearer ${localStorage.getItem("authToken") || ""}` },
+            });
             if (!response.ok) throw new Error('Network response was not ok');
             const blob = await response.blob();
             const url = window.URL.createObjectURL(blob);
@@ -308,7 +315,7 @@ const PayslipList: React.FC = () => {
                         px: 2.5,
                         fontWeight: 600,
                         textTransform: 'none',
-                        background: 'linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)',
+                        background: 'linear-gradient(135deg, #1f4fd1 0%, #3b6ef0 100%)',
                         boxShadow: '0 4px 12px rgba(79, 70, 229, 0.3)',
                     }}
                 >
@@ -330,7 +337,7 @@ const PayslipList: React.FC = () => {
                                         {summaryStats.count} {hasActiveFilters && <span style={{ fontSize: '0.8rem', color: '#64748b', fontWeight: 500 }}>of {payslips.length}</span>}
                                     </Typography>
                                 </Box>
-                                <Avatar sx={{ backgroundColor: '#e0e7ff', color: '#4f46e5', width: 44, height: 44 }}>
+                                <Avatar sx={{ backgroundColor: '#e0e7ff', color: '#1f4fd1', width: 44, height: 44 }}>
                                     <ReceiptIcon />
                                 </Avatar>
                             </Box>
@@ -392,7 +399,7 @@ const PayslipList: React.FC = () => {
             >
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2, flexWrap: 'wrap', gap: 1 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <FilterIcon sx={{ color: '#4f46e5', fontSize: 20 }} />
+                        <FilterIcon sx={{ color: '#1f4fd1', fontSize: 20 }} />
                         <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#1e293b' }}>
                             Filter & Date Range Options
                         </Typography>
@@ -443,7 +450,7 @@ const PayslipList: React.FC = () => {
                             sx={{
                                 fontWeight: activePreset === preset.key ? 700 : 500,
                                 fontSize: '0.75rem',
-                                '&:hover': { borderColor: '#4f46e5' },
+                                '&:hover': { borderColor: '#1f4fd1' },
                             }}
                         />
                     ))}
@@ -689,7 +696,7 @@ const PayslipList: React.FC = () => {
                                                             fontSize: '0.78rem',
                                                             fontWeight: 700,
                                                             backgroundColor: '#e0e7ff',
-                                                            color: '#4338ca',
+                                                            color: '#1a43b3',
                                                         }}
                                                     >
                                                         {empName?.charAt(0) || 'E'}
@@ -743,15 +750,6 @@ const PayslipList: React.FC = () => {
                                                             onClick={() => handleDownload(payslip.id!, payslip.employee_id, payslip.month, payslip.year)}
                                                         >
                                                             <DownloadIcon fontSize="small" />
-                                                        </IconButton>
-                                                    </Tooltip>
-                                                    <Tooltip title="Edit Payslip">
-                                                        <IconButton
-                                                            size="small"
-                                                            sx={{ color: '#4f46e5', '&:hover': { backgroundColor: '#ede9fe' } }}
-                                                            onClick={() => navigate(`/payslips/edit/${payslip.id}`)}
-                                                        >
-                                                            <EditIcon fontSize="small" />
                                                         </IconButton>
                                                     </Tooltip>
                                                     <Tooltip title="Delete Payslip">

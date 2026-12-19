@@ -126,7 +126,7 @@ export function HrmsRoutes() {
     <Routes>
       <Route element={<MainLayout />}>
         <Route index element={<RoleHome />} />
-      <Route path="dashboard" element={<Dashboard />} />
+      <Route path="dashboard" element={<RoleRoute roles={["hr", "admin"]}><Dashboard /></RoleRoute>} />
 
       {/* Employee Management */}
       <Route path="employees" element={<EmployeeList />} />

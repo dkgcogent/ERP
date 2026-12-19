@@ -1,4 +1,5 @@
 import React, { useCallback } from 'react';
+import FormWizard from '../components/FormWizard';
 import { projectAPI, apiHelpers } from '../services/api';
 import { useProjectForm } from '../hooks/useProjectForm';
 import { useProjectValidation } from '../hooks/useProjectValidation';
@@ -375,7 +376,7 @@ const ProjectFormRefactored = () => {
 
       <div className="project-form">
         <form onSubmit={handleSubmit} noValidate>
-          <div className="form-sections">
+          <FormWizard steps={[{ title: 'Project details', description: 'Customer, project name, value and status.', sections: 1, icon: 'building' }, { title: 'Locations & sites', description: 'Where the project runs and its customer sites.', sections: 1, icon: 'users' }, { title: 'Commercials & billing', description: 'Rates and billing terms.', sections: 1, icon: 'receipt' }, { title: 'Timeline', description: 'Start and end dates.', sections: 1, icon: 'chart' }]} stepOfField={(k) => (/^(ProjectName|CustomerID|ProjectValue|Status)$/.test(k) ? 0 : /^(StartDate|EndDate)$/.test(k) ? 3 : /locat|site/i.test(k) ? 1 : undefined)} submitLabel={editingProject ? 'Update Project' : 'Add Project'} isSubmitting={isSubmitting} resetKey={editingProject?.ProjectID ?? 'new'}>
             <ProjectDetailsSection
               projectData={projectData}
               handleInputChange={handleInputChange}
@@ -408,10 +409,7 @@ const ProjectFormRefactored = () => {
               errors={errors}
               isSubmitting={isSubmitting}
             />
-          </div>
-          <div className="form-actions">
-            <button type="submit" disabled={isSubmitting} className="submit-btn">{isSubmitting ? 'Processing...' : editingProject ? 'Update Project' : 'Add Project'}</button>
-          </div>
+          </FormWizard>
         </form>
       </div>
 

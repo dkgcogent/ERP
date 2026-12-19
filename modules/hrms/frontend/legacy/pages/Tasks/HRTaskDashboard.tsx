@@ -3,12 +3,11 @@ import {
   Container,
   Typography,
   Box,
-  Grid as MuiGrid,
-  GridProps,
   Button,
   CircularProgress,
   Alert,
 } from '@mui/material';
+import Grid from '../../components/Common/CompatGrid';
 import { Add as AddIcon, FilterList as FilterIcon } from '@mui/icons-material';
 import { useNavigate } from '@hrms/router';
 import { apiService } from '../../services/api';
@@ -16,26 +15,6 @@ import { TaskCard, Task } from '../../components/Tasks/TaskCard';
 import { DashboardStatCard } from '../../components/Tasks/DashboardStatCard';
 import { ResponsiveDropdown } from '../../components/Common';
 
-// Create a Grid component that supports both old and new API
-const Grid = (props: GridProps & { 
-  size?: { xs?: number | boolean; sm?: number | boolean; md?: number | boolean; lg?: number | boolean };
-  item?: boolean;
-  xs?: number | boolean;
-  sm?: number | boolean;
-  md?: number | boolean;
-  lg?: number | boolean;
-}) => {
-  // If using new size prop, convert to old props for compatibility
-  if (props.size) {
-    const { size, ...rest } = props;
-    return <MuiGrid component="div" {...rest} xs={size.xs} sm={size.sm} md={size.md} lg={size.lg} />;
-  }
-  // If using old item prop, use component="div"
-  if (props.item) {
-    return <MuiGrid component="div" {...props} />;
-  }
-  return <MuiGrid {...props} />;
-};
 
 export const HRTaskDashboard: React.FC = () => {
   const navigate = useNavigate();

@@ -1,4 +1,5 @@
 import { API_BASE_URL } from '@finance/lib/api';
+import { authFetch } from '@finance/lib/api';
 
 export type Invoice = {
   id: string
@@ -18,7 +19,7 @@ export type Invoice = {
 
 export const fetchCustomerInvoices = async (financialYear: string): Promise<Invoice[]> => {
   try {
-    const response = await fetch(`${API_BASE_URL}/invoicing`);
+    const response = await authFetch(`${API_BASE_URL}/invoicing`);
     if (!response.ok) throw new Error('Failed to fetch invoices');
     return await response.json();
   } catch (error) {
@@ -82,7 +83,7 @@ export const createCustomerInvoice = async (
     hsn: options?.hsn || "996511"
   };
 
-  const response = await fetch(`${API_BASE_URL}/invoicing`, {
+  const response = await authFetch(`${API_BASE_URL}/invoicing`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -112,7 +113,7 @@ export interface CustomerCNDN {
 }
 
 export const getCustomerCNDNs = async (): Promise<CustomerCNDN[]> => {
-  const response = await fetch(`${API_BASE_URL}/invoicing/cndn/list`);
+  const response = await authFetch(`${API_BASE_URL}/invoicing/cndn/list`);
   if (!response.ok) throw new Error('Failed to fetch CN/DN notes');
   return await response.json();
 };
@@ -127,7 +128,7 @@ export const saveCustomerCNDN = async (payload: {
   remarks: string;
   html?: string;
 }) => {
-  const response = await fetch(`${API_BASE_URL}/invoicing/cndn/save`, {
+  const response = await authFetch(`${API_BASE_URL}/invoicing/cndn/save`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import FormWizard from '../components/FormWizard';
 import { vendorAPI, projectAPI, apiHelpers } from '../services/api';
 import DataTable from '../components/DataTable';
 
@@ -1055,6 +1056,7 @@ const VendorForm = () => {
       <div className="form-layout-card">
         <RestoreDraftNotification isVisible={hasDraft} onRestore={restoreDraft} onClear={clearDraft} />
         <form onSubmit={handleSubmit} className="form-content" encType="multipart/form-data">
+          <FormWizard steps={[{ title: 'Basic information', description: 'Vendor name, contact numbers and address.', sections: 1, icon: 'users' }, { title: 'Personal documents', description: 'Aadhaar, PAN and other ID documents.', sections: 1, icon: 'doc' }, { title: 'Company information', description: 'Company details, GST and registration.', sections: 1, icon: 'building' }, { title: 'Bank details', description: 'Account for vendor payments.', sections: 1, icon: 'receipt' }]} submitLabel={editingVendor ? 'Update Vendor' : 'Add Vendor'} isSubmitting={isSubmitting} resetKey={editingVendor?.vendor_id ?? editingVendor?.VendorID ?? 'new'}>
           {/* ===================================== */}
           {/* SECTION 1: BASIC INFORMATION */}
           {/* ===================================== */}
@@ -1443,11 +1445,7 @@ const VendorForm = () => {
           </div>
 
           {/* Form Actions */}
-          <div className="form-actions">
-            <button type="submit" disabled={isSubmitting} className="submit-btn">
-              {isSubmitting ? 'Processing...' : editingVendor ? 'Update Vendor' : 'Add Vendor'}
-            </button>
-          </div>
+          </FormWizard>
         </form>
       </div>
 

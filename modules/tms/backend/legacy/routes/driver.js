@@ -92,6 +92,24 @@ module.exports = (pool) => {
   // Get a single driver by ID
   // This route retrieves a specific driver record based on the provided ID.
   // It responds with a JSON object of the driver if found, or a 404 error if not found.
+  // Logins that have the TMS Driver role, for the Driver Name dropdown.
+  router.get('/role-users', async (req, res) => {
+    try {
+      const [rows] = await pool.query(
+        `SELECT DISTINCT u.id, u.full_name, u.email, u.mobile
+           FROM central_users u
+           JOIN user_roles ur ON ur.user_id = u.id
+           JOIN roles r ON r.id = ur.role_id
+          WHERE ur.module = 'tms' AND r.name = 'Driver' AND u.is_active = 1
+          ORDER BY u.full_name`
+      );
+      res.json({ success: true, data: rows });
+    } catch (error) {
+      console.error('Error fetching driver-role users:', error);
+      res.status(500).json({ success: false, message: 'Failed to load driver users' });
+    }
+  });
+
   router.get('/:id', async (req, res) => {
     const { id } = req.params;
     try {

@@ -10,6 +10,7 @@ import { AuthProvider } from './legacy/contexts/AuthContext';
 import { theme } from './legacy/theme/theme';
 import { HrmsRoutes } from './routes';
 import './styles/module.css';
+import './fieldGuard';
 
 export default function HrmsModule() {
   return (

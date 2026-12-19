@@ -23,6 +23,11 @@ export const pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: env.DB_CONNECTION_LIMIT,
   queueLimit: 0,
+  // Azure MySQL drops idle sockets; keep them alive and recycle idle ones so a stale socket isn't reused (ECONNRESET).
+  enableKeepAlive: true,
+  keepAliveInitialDelay: 10000,
+  maxIdle: 5,
+  idleTimeout: 60000,
   charset: 'utf8mb4',
   dateStrings: false,
 });

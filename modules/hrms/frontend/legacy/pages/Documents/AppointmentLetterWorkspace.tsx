@@ -5,7 +5,6 @@ import {
   Paper,
   Typography,
   Button,
-  Grid as MuiGrid,
   TextField,
   Alert,
   Snackbar,
@@ -17,11 +16,11 @@ import {
   InputLabel,
   Select,
   MenuItem,
-  GridProps,
   FormControlLabel,
   Switch,
   Chip,
 } from '@mui/material';
+import Grid from '../../components/Common/CompatGrid';
 import {
   Print as PrintIcon,
   Clear as ClearIcon,
@@ -35,19 +34,6 @@ import {
 import { useNavigate, useParams } from '@hrms/router';
 import { api, getPublicUrl } from '../../services/api';
 
-// Custom Grid wrapper component to ensure div rendering for standard DKG grid items
-const Grid = (props: GridProps & {
-  item?: boolean;
-  xs?: number | boolean;
-  sm?: number | boolean;
-  md?: number | boolean;
-  lg?: number | boolean;
-}) => {
-  if (props.item) {
-    return <MuiGrid component="div" {...props} />;
-  }
-  return <MuiGrid {...props} />;
-};
 
 // --- Indian Number-to-Words Helper ---
 const numberToIndianWords = (num: number): string => {

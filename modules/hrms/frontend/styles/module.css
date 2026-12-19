@@ -2,8 +2,8 @@
 
 .mod-hrms {
   min-height: calc(100vh - var(--s-header-h));
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell',
-    'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  font-family: 'Plus Jakarta Sans', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #F3F6F8;
 }
 
 /* HRMS's MUI Drawer is position:fixed at top:0 with height 100vh. Inside the suite it must start below the
@@ -53,3 +53,30 @@
   overflow: visible !important;
   text-overflow: clip !important;
 }
+
+/* ---- TMS design parity: page entrance, sharp tiles, depth ---- */
+.mod-hrms main > * { animation: hrms-page-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes hrms-page-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.mod-hrms .MuiDialog-paper { animation: hrms-pop 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes hrms-pop { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
+.mod-hrms .MuiMenu-paper, .mod-hrms .MuiPopover-paper { animation: hrms-drop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; transform-origin: top; }
+@keyframes hrms-drop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.mod-hrms .MuiSvgIcon-root { transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+.mod-hrms .MuiListItemButton-root:hover .MuiListItemIcon-root .MuiSvgIcon-root { transform: scale(1.12); }
+.mod-hrms .MuiSkeleton-root { border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .mod-hrms main > *, .mod-hrms .MuiDialog-paper, .mod-hrms .MuiMenu-paper, .mod-hrms .MuiPopover-paper { animation: none !important; }
+  .mod-hrms .MuiSvgIcon-root { transition: none !important; }
+}
+
+/* ---- Field validation (fieldGuard.ts): MUI's own red error look ---- */
+.mod-hrms .hv-error .MuiOutlinedInput-notchedOutline, .mod-hrms .hv-error .MuiPickersOutlinedInput-notchedOutline { border-color: #dc2626 !important; border-width: 1.5px !important; }
+.mod-hrms .hv-error .MuiOutlinedInput-root.Mui-focused { box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14) !important; }
+.mod-hrms .hv-error .MuiInputLabel-root, .mod-hrms .hv-error .MuiFormLabel-root { color: #dc2626 !important; }
+.mod-hrms .hv-error .MuiInput-underline::after, .mod-hrms .hv-error .MuiInput-underline::before { border-bottom-color: #dc2626 !important; }
+.mod-hrms .hv-msg {
+  margin: 4px 14px 0; font-size: 0.75rem; line-height: 1.5; font-weight: 500; color: #dc2626;
+  animation: hv-in 0.18s ease-out both;
+}
+@keyframes hv-in { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .mod-hrms .hv-msg { animation: none; } }

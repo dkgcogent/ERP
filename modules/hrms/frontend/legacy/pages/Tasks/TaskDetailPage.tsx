@@ -3,8 +3,6 @@ import {
   Container,
   Typography,
   Box,
-  Grid as MuiGrid,
-  GridProps,
   Paper,
   Button,
   CircularProgress,
@@ -19,6 +17,7 @@ import {
   MenuItem,
   Chip,
 } from '@mui/material';
+import Grid from '../../components/Common/CompatGrid';
 import {
   ArrowBack as BackIcon,
   Edit as EditIcon,
@@ -36,26 +35,6 @@ import { ActivityTimeline, ActivityLog } from '../../components/Tasks/ActivityTi
 import { CreateTaskForm } from '../../components/Tasks/CreateTaskForm';
 import { StatusDropdown } from '../../components/Tasks/StatusDropdown';
 
-// Create a Grid component that supports both old and new API
-const Grid = (props: GridProps & { 
-  size?: { xs?: number | boolean; sm?: number | boolean; md?: number | boolean; lg?: number | boolean };
-  item?: boolean;
-  xs?: number | boolean;
-  sm?: number | boolean;
-  md?: number | boolean;
-  lg?: number | boolean;
-}) => {
-  // If using new size prop, convert to old props for compatibility
-  if (props.size) {
-    const { size, ...rest } = props;
-    return <MuiGrid component="div" {...rest} xs={size.xs} sm={size.sm} md={size.md} lg={size.lg} />;
-  }
-  // If using old item prop, use component="div"
-  if (props.item) {
-    return <MuiGrid component="div" {...props} />;
-  }
-  return <MuiGrid {...props} />;
-};
 
 interface TaskDetail {
   id: number;

@@ -3,16 +3,15 @@ import React from 'react';
 import { Box, Paper, Typography, Divider, Grid } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
-const StyledPaper = styled(Paper)(({ theme }) => ({
-  padding: theme.spacing(3),
-  marginBottom: theme.spacing(3),
-  borderRadius: theme.shape.borderRadius * 2,
-  boxShadow: theme.shadows[2],
+// Flat section inside the form card: no nested shadows, separated by spacing.
+const StyledPaper = styled(Box)(({ theme }) => ({
+  padding: theme.spacing(0, 0, 4),
+  "&:last-of-type": { paddingBottom: 0 },
 }));
 
 const SectionTitle = styled(Typography)(({ theme }) => ({
   fontWeight: 600,
-  marginBottom: theme.spacing(2),
+  fontSize: 15,
   color: theme.palette.text.primary,
 }));
 
@@ -45,24 +44,22 @@ const FormSection: React.FC<FormSectionProps> = ({
   sx,
 }) => {
   return (
-    <StyledPaper elevation={elevation} sx={sx}>
+    <StyledPaper sx={sx}>
       {title && (
-        <Box sx={{ mb: 2 }}>
-          <SectionTitle variant="h6">{title}</SectionTitle>
+        <Box sx={{ mb: 2.5, pb: 1, borderBottom: "1px solid", borderColor: "divider" }}>
+          <SectionTitle>{title}</SectionTitle>
           {subtitle && (
-            <Typography variant="body2" color="text.secondary">
+            <Typography sx={{ fontSize: 12.5, color: "text.secondary", mt: 0.25 }}>
               {subtitle}
             </Typography>
           )}
-          <Divider sx={{ mt: 2 }} />
         </Box>
       )}
       <Grid container spacing={spacing}>
-        {React.Children.map(children, (child, index) => (
+        {/* MUI v7 Grid: use size (item/xs/sm are ignored). Skip empty conditional children. */}
+        {React.Children.toArray(children).filter(Boolean).map((child, index) => (
           <Grid
-            item
-            xs={12}
-            sm={columns === 1 ? 12 : columns === 2 ? 6 : columns === 3 ? 4 : 3}
+            size={{ xs: 12, sm: columns === 1 ? 12 : 6, md: columns === 1 ? 12 : columns === 2 ? 6 : columns === 3 ? 4 : 3 }}
             key={index}
           >
             {child}

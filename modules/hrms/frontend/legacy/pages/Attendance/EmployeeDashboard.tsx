@@ -6,7 +6,6 @@ import {
   Paper,
   Typography,
   Button,
-  Grid,
   Card,
   CardContent,
   Alert,
@@ -24,6 +23,7 @@ import {
   InputLabel,
   FormControl,
 } from '@mui/material';
+import Grid from '../../components/Common/CompatGrid';
 import { 
   CheckCircle as CheckInIcon, 
   Schedule as TimeIcon, 

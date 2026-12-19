@@ -56,3 +56,11 @@ export const fetchAPI = async (endpoint: string, options: RequestInit = {}) => {
     throw error;
   }
 };
+
+// Native fetch with the suite login token attached (for services that use fetch directly).
+export const authFetch = (url: string, options: RequestInit = {}) => {
+  const token = localStorage.getItem('token');
+  const headers = new Headers(options.headers || {});
+  if (token && !headers.has('Authorization')) headers.set('Authorization', `Bearer ${token}`);
+  return fetch(url, { ...options, headers });
+};

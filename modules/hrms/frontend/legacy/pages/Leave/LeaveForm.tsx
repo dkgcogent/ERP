@@ -5,7 +5,6 @@ import {
   Typography,
   TextField,
   Button,
-  Grid as MuiGrid,
   FormControl,
   InputLabel,
   Select,
@@ -14,6 +13,7 @@ import {
   Snackbar,
   SelectChangeEvent,
 } from '@mui/material';
+import Grid from '../../components/Common/CompatGrid';
 import {
   Save as SaveIcon,
   Cancel as CancelIcon,
@@ -21,13 +21,6 @@ import {
 import { useNavigate, useParams } from '@hrms/router';
 import { apiService, LeaveApplication, LeaveType, Employee } from '../../services/api';
 
-// Create a Grid component that always includes component="div" for Grid items
-const Grid = (props: any) => {
-  if (props.item) {
-    return <MuiGrid component="div" {...props} />;
-  }
-  return <MuiGrid {...props} />;
-};
 
 const LeaveForm: React.FC = () => {
   const navigate = useNavigate();

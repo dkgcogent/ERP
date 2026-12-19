@@ -16,6 +16,8 @@ const StyledContainer = styled(Box)(({ theme }) => ({
 
 const FormPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(4),
+  border: "1px solid " + theme.palette.divider,
+  boxShadow: "none",
   borderRadius: theme.shape.borderRadius * 2,
   [theme.breakpoints.down('sm')]: {
     padding: theme.spacing(2),
@@ -89,7 +91,7 @@ const FormContainer: React.FC<FormContainerProps> = ({
   return (
     <StyledContainer>
       <Box sx={{ mb: 3 }}>
-        <Typography variant="h4" component="h1" sx={{ fontWeight: 'bold', mb: 1 }}>
+        <Typography variant="h5" component="h1" sx={{ fontWeight: 700, mb: 0.5 }}>
           {title}
         </Typography>
         {subtitle && (
@@ -100,7 +102,7 @@ const FormContainer: React.FC<FormContainerProps> = ({
       </Box>
 
       <form onSubmit={onSubmit} noValidate>
-        <FormPaper elevation={2}>
+        <FormPaper elevation={0}>
           {children}
         </FormPaper>
 

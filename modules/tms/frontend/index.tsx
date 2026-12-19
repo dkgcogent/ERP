@@ -8,6 +8,15 @@ import { useAuth } from '@/features/auth';
 import TmsApp, { setSession } from '@tms/legacy/AppRoutes';
 import '@tms/legacy/index.css';
 import './styles/suite-layout.css';
+import './styles/form-polish.css';
+import './styles/modern-theme.css';
+import '@tms/legacy/components/ListToolbar.css';
+import './fieldGuard';
+import './emojiIcons';
+import { installSectionFormGuard } from '@/lib/formErrorNav';
+
+// Submit-time error navigation for every TMS form (jump to the first empty required field, per-section counts).
+installSectionFormGuard('.mod-tms');
 
 export default function TmsModule() {
   const suite = useAuth();

@@ -515,7 +515,7 @@ const AssetForm: React.FC = () => {
       loading={loading}
     >
       {/* Basic Information */}
-      <FormSection title="Basic Information" subtitle="Enter the asset's basic details" columns={2}>
+      <FormSection title="Basic Information" subtitle="Enter the asset's basic details" columns={3}>
         <FormField
           name="name"
           label="Asset Name"
@@ -608,7 +608,7 @@ const AssetForm: React.FC = () => {
       </FormSection>
 
       {/* Asset Details */}
-      <FormSection title="Asset Details" subtitle="Enter brand, model, and serial number" columns={2}>
+      <FormSection title="Asset Details" subtitle="Enter brand, model, and serial number" columns={3}>
         <FormField
           name="brand"
           label="Brand"
@@ -635,7 +635,7 @@ const AssetForm: React.FC = () => {
       </FormSection>
 
       {/* Purchase Information */}
-      <FormSection title="Purchase Information" subtitle="Enter purchase details for depreciation calculation" columns={2}>
+      <FormSection title="Purchase Information" subtitle="Enter purchase details for depreciation calculation" columns={3}>
         <FormField
           name="purchaseDate"
           label="Purchase Date"
@@ -684,7 +684,7 @@ const AssetForm: React.FC = () => {
       </FormSection>
 
       {/* Depreciation Settings */}
-      <FormSection title="Depreciation Settings" subtitle="Configure depreciation method and rates" columns={2}>
+      <FormSection title="Depreciation Settings" subtitle="Configure depreciation method and rates" columns={3}>
         <FormField
           name="depreciationMethod"
           label="Depreciation Method"
@@ -821,7 +821,7 @@ const AssetForm: React.FC = () => {
       </FormSection>
 
       {/* Additional Information */}
-      <FormSection title="Additional Information" subtitle="Any additional notes or specifications" columns={1}>
+      <FormSection title="Additional Information" subtitle="Any additional notes or specifications" columns={2}>
         <FormField
           name="description"
           label="Description"

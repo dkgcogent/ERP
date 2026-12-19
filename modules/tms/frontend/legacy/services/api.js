@@ -155,6 +155,7 @@ export const vehicleAPI = {
 
 // Driver API
 export const driverAPI = {
+  getRoleUsers: () => api.get('/drivers/role-users'),
   getAll: (urlParams = '') => api.get(`/drivers${urlParams}`),
   getById: (id) => api.get(`/drivers/${id}`),
   create: (data) => {

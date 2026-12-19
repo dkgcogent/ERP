@@ -1,3 +1,5 @@
+import { useAuth as useSuiteAuth } from '@/features/auth';
+import FormWizard from '../components/FormWizard';
 import React, { useState, useEffect, useRef } from 'react';
 import * as xlsx from 'xlsx';
 import { vehicleTransactionAPI, tripDocumentAPI, adhocTransactionAPI, customerAPI, vehicleAPI, driverAPI, projectAPI, vendorAPI, commercialAPI, apiHelpers } from '../services/api';
@@ -116,6 +118,7 @@ const FIXED_EXPORT_KEYS = new Set([
     ]);
 
 const DailyVehicleTransactionForm = () => {
+  const { can: suiteCan } = useSuiteAuth();
   // Form data persistence functions
   const loadFormDataFromStorage = () => {
     try {
@@ -4744,7 +4747,28 @@ const DailyVehicleTransactionForm = () => {
           </div>
         )}
 
-        <div className="form-sections">
+        <FormWizard
+          steps={masterData.TypeOfTransaction === 'Fixed' ? [
+            { title: 'Master details', description: 'Placement type, vehicle, customer, project and location.', sections: 1, icon: 'building' },
+            { title: 'Trip details', description: 'Driver, trip number, dates, hub times, KMs and deliveries.', sections: 1, icon: 'users' },
+            { title: 'System calculation', description: 'Calculated KMs, hours and charges.', sections: 1, icon: 'chart' },
+            { title: 'Remarks & trip close', description: 'Supervisor remarks and trip close.', sections: 1, icon: 'headset' },
+            { title: 'Trip document', description: 'One document for this entry.', sections: 1, icon: 'doc' },
+          ] : masterData.TypeOfTransaction ? [
+            { title: 'Master details', description: 'Placement type, vehicle, customer, project and location.', sections: 1, icon: 'building' },
+            { title: 'Trip details', description: 'Trip, charges, advances and documents.', sections: 1, icon: 'users' },
+            { title: 'Trip document', description: 'One document for this entry.', sections: 1, icon: 'doc' },
+          ] : [
+            { title: 'Master details', description: 'Choose the type of vehicle placement to continue.', sections: 1, icon: 'building' },
+          ]}
+          submitLabel={editingTransaction ? 'Update Transaction' : 'Save Transaction'}
+          isSubmitting={isSubmitting}
+          resetKey={`${editingTransaction?.TransactionID ?? 'new'}-${masterData.TypeOfTransaction || ''}`}
+          extraActions={editingTransaction ? (<>
+            <button type="button" className="fw-btn fw-btn--ghost" onClick={handleNewTransaction}>New transaction</button>
+            <button type="button" className="fw-btn fw-btn--ghost" onClick={resetForm}>Cancel</button>
+          </>) : null}
+        >
           {/* GREY SECTION - Details from Master */}
           <div className="form-section master-section">
 
@@ -5090,10 +5114,6 @@ const DailyVehicleTransactionForm = () => {
                         placeholder="Enter replacement driver name"
                         title={`Current value: ${transactionData.ReplacementDriverName || 'empty'}`}
                       />
-                      {/* Debug info */}
-                      <small style={{ color: '#666', fontSize: '0.8em' }}>
-                        Debug: "{transactionData.ReplacementDriverName || 'empty'}"
-                      </small>
                     </div>
 
                     <div className="form-group">
@@ -5112,10 +5132,6 @@ const DailyVehicleTransactionForm = () => {
                         }}
                         title={`Current value: ${transactionData.ReplacementDriverNo || 'empty'}`}
                       />
-                      {/* Debug info */}
-                      <small style={{ color: '#666', fontSize: '0.8em' }}>
-                        Debug: "{transactionData.ReplacementDriverNo || 'empty'}"
-                      </small>
                       {errors.ReplacementDriverNo && <span className="error-message">{errors.ReplacementDriverNo}</span>}
                     </div>
                   </>
@@ -5343,10 +5359,6 @@ const DailyVehicleTransactionForm = () => {
               <h3 style={{ color: '#007bff', marginBottom: '20px', textAlign: 'center' }}>
                 {masterData.TypeOfTransaction} Transaction Details
               </h3>
-              {/* Debug info */}
-              <div style={{ fontSize: '0.8em', color: '#666', marginBottom: '10px' }}>
-                Debug: TypeOfTransaction = "{masterData.TypeOfTransaction}", EditingTransaction = {editingTransaction ? editingTransaction.TransactionID : 'null'}
-              </div>
 
               <div className="form-grid">
                 {/* Date */}
@@ -6443,46 +6455,8 @@ const DailyVehicleTransactionForm = () => {
               </div>
             </div>
           )}
-        </div>
+        </FormWizard>
 
-        <div className="form-actions">
-          <button
-            type="submit"
-            className="submit-btn"
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? 'Saving...' : editingTransaction ? 'Update Transaction' : 'Save Transaction'}
-          </button>
-
-          {editingTransaction && (
-            <button
-              type="button"
-              onClick={handleNewTransaction}
-              className="new-transaction-btn"
-              style={{
-                backgroundColor: '#28a745',
-                color: 'white',
-                border: 'none',
-                padding: '10px 20px',
-                borderRadius: '4px',
-                cursor: 'pointer',
-                marginLeft: '10px'
-              }}
-            >
-              🆕 New Transaction
-            </button>
-          )}
-
-          {editingTransaction && (
-            <button
-              type="button"
-              className="reset-btn"
-              onClick={resetForm}
-            >
-              Cancel
-            </button>
-          )}
-        </div>
       </form>
 
       {/* Transactions Table */}
@@ -6822,10 +6796,10 @@ const DailyVehicleTransactionForm = () => {
           title=""
           data={transactions}
           columns={transactionColumns}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-          onBulkDelete={handleBulkDelete}
-          bulkSelectable={true}
+          onEdit={suiteCan('tms.trip.edit') ? handleEdit : undefined}
+          onDelete={suiteCan('tms.trip.delete') ? handleDelete : undefined}
+          onBulkDelete={suiteCan('tms.trip.delete') ? handleBulkDelete : undefined}
+          bulkSelectable={suiteCan('tms.trip.delete')}
           isLoading={isLoading}
           keyField="TransactionID"
           emptyMessage="No transactions found"

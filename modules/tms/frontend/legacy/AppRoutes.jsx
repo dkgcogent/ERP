@@ -53,22 +53,22 @@ function App() {
               </ProtectedRoute>
             } />
             <Route path="add-customer" element={
-              <ProtectedRoute>
+              <ProtectedRoute permission="tms.customer.view">
                 <CustomerForm />
               </ProtectedRoute>
             } />
             <Route path="add-vendor" element={
-              <ProtectedRoute>
+              <ProtectedRoute permission="tms.vendor.view">
                 <VendorForm />
               </ProtectedRoute>
             } />
             <Route path="add-vehicle" element={
-              <ProtectedRoute>
+              <ProtectedRoute permission="tms.vehicle.view">
                 <VehicleForm />
               </ProtectedRoute>
             } />
             <Route path="add-driver" element={
-              <ProtectedRoute>
+              <ProtectedRoute permission="tms.driver.view">
                 <DriverForm />
               </ProtectedRoute>
             } />
@@ -88,7 +88,7 @@ function App() {
               </ProtectedRoute>
             } />
             <Route path="add-project" element={
-              <ProtectedRoute>
+              <ProtectedRoute permission="tms.project.view">
                 <ProjectFormRefactored />
               </ProtectedRoute>
             } />
@@ -103,12 +103,12 @@ function App() {
               </ProtectedRoute>
             } />
             <Route path="add-commercial" element={
-              <ProtectedRoute>
+              <ProtectedRoute permission="tms.customer.view">
                 <CommercialForm />
               </ProtectedRoute>
             } />
             <Route path="vendor-commercial" element={
-              <ProtectedRoute>
+              <ProtectedRoute permission="tms.vendor.view">
                 <VendorCommercialForm />
               </ProtectedRoute>
             } />

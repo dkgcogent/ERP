@@ -1,4 +1,5 @@
 import React from 'react';
+import { FileClock, History, Trash2 } from 'lucide-react';
 import './RestoreDraftNotification.css';
 
 /**
@@ -17,7 +18,7 @@ const RestoreDraftNotification = ({ onRestore, onClear, isVisible }) => {
             <div className="restore-draft-banner">
                 <div className="restore-draft-content">
                     <div className="restore-draft-icon">
-                        <i className="fas fa-file-alt"></i>
+                        <FileClock size={20} strokeWidth={1.8} />
                     </div>
                     <div className="restore-draft-info">
                         <span className="restore-draft-title">Unsaved Draft Found</span>
@@ -32,7 +33,7 @@ const RestoreDraftNotification = ({ onRestore, onClear, isVisible }) => {
                         onClick={onRestore}
                         className="restore-btn restore-btn-primary"
                     >
-                        <i className="fas fa-history me-2"></i>
+                        <History size={15} strokeWidth={2} />
                         Restore Progress
                     </button>
                     <button
@@ -40,7 +41,7 @@ const RestoreDraftNotification = ({ onRestore, onClear, isVisible }) => {
                         onClick={onClear}
                         className="restore-btn restore-btn-secondary"
                     >
-                        <i className="fas fa-trash-alt me-2"></i>
+                        <Trash2 size={15} strokeWidth={2} />
                         Discard
                     </button>
                 </div>
