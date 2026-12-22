@@ -29,6 +29,15 @@ router.use('/budget', routes.budget);
 router.use('/actuals', routes.actuals);
 router.use('/invoicing', routes.invoicing);
 router.use('/vendors', routes.vendors);
+// Level 2 (final) approval of an imprest / payment sheet row: Admin + CEO only (finance.imprest.approve_final).
+// Level 1 (Approved / Rejected) stays on finance.imprest.approve, checked by the permission map.
+router.put('/imprests/:id/status', (req, res, next) => {
+  const status = String((req.body as { status?: unknown } | undefined)?.status ?? '');
+  if (!/final/i.test(status)) return next();
+  const u = (req as unknown as { suiteUser?: { superAdmin?: boolean; permissions?: Set<string> } }).suiteUser;
+  if (u?.superAdmin || u?.permissions?.has('finance.imprest.approve_final')) return next();
+  return res.status(403).json({ message: 'Level 2 (final) approval is only for Admin and CEO' });
+});
 router.use('/imprests', routes.imprests);
 router.use('/salaries', routes.salaries);
 

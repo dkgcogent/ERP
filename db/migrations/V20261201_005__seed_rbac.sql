@@ -64,7 +64,7 @@ INSERT INTO permissions (code, module_code) VALUES
   ('finance.invoice.view','finance'),('finance.invoice.create','finance'),('finance.invoice.edit','finance'),
   ('finance.report.run','finance'),
   ('finance.vendor_invoice.view','finance'),('finance.vendor_invoice.create','finance'),
-  ('finance.imprest.view','finance'),('finance.imprest.create','finance'),('finance.imprest.approve','finance'),
+  ('finance.imprest.view','finance'),('finance.imprest.create','finance'),('finance.imprest.approve','finance'),('finance.imprest.approve_final','finance'),
   ('finance.salary.view','finance'),('finance.salary.approve','finance'),
   ('finance.bank_sheet.view','finance'),('finance.bank_sheet.create','finance')
 AS n ON DUPLICATE KEY UPDATE module_code = n.module_code;

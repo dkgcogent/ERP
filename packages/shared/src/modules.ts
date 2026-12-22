@@ -22,9 +22,9 @@ export type RoleName = (typeof ROLE_NAMES)[number];
 /** Which (role, module) pairs may be assigned. Mirrors ROLE_PERMISSION_MATRIX.md §2b / §3.1. */
 export const ASSIGNABLE_ROLES: Record<ModuleCode, RoleName[]> = {
   suite: ['Super Admin', 'Admin'],
-  tms: ['Admin', 'GM Ops', 'Ops Head', 'Supervisor', 'Billing', 'Accounts', 'Driver', 'CEO', 'Viewer', 'Vendor', 'Customer'],
-  hrms: ['Admin', 'HR', 'Manager', 'Employee', 'CEO', 'Viewer'],
-  finance: ['Admin', 'Accounts', 'Approver', 'Billing', 'CEO', 'Viewer', 'Employee'],
+  tms: ['Admin', 'GM Ops', 'Supervisor', 'Billing', 'Accounts', 'Driver', 'CEO', 'Viewer', 'Vendor', 'Customer'],
+  hrms: ['Admin', 'HR', 'Ops Head', 'Manager', 'Employee', 'CEO', 'Viewer'],
+  finance: ['Admin', 'Accounts', 'GM Ops', 'Supervisor', 'Approver', 'Billing', 'CEO', 'Viewer', 'Employee'],
 };
 
 /** Display code for a (role, module) pair, e.g. ('Admin','hrms') -> 'HRMS_ADMIN'. */

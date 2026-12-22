@@ -56,7 +56,8 @@ const P = {
     invoice: ['view', 'create', 'edit'],
     report: ['run'],
     vendor_invoice: ['view', 'create'],
-    imprest: ['view', 'create', 'approve'],
+    // approve = Level 1 (Approved/Rejected); approve_final = Level 2 (Final Approved), Admin + CEO only.
+    imprest: ['view', 'create', 'approve', 'approve_final'],
     salary: ['view', 'approve'],
     bank_sheet: ['view', 'create'],
   },
@@ -98,36 +99,72 @@ const view: Grant = (p) => p.action === 'view';
 const codes = (...c: string[]): Grant => (p) => c.includes(p.code);
 const or = (...g: Grant[]): Grant => (p) => g.some((x) => x(p));
 
+// Role grants follow the "Cogent - ERP Access Matrix" sheet (CRM, TMS, Accounts & Finance, HRMS).
+// Supervisor / GM Ops keep VIEW on customers, vendors, projects, rates etc. because the Daily Entry dropdowns read them.
+const TMS_OPS_VIEW = [
+  'tms.trip.view', 'tms.vehicle.view', 'tms.driver.view', 'tms.customer.view', 'tms.project.view', 'tms.location.view',
+  'tms.vendor.view', 'tms.rate.view', 'tms.employee.view', 'tms.notification.view', 'tms.report.view',
+];
+// Track & trace, daily entry, payment request, MIS, performance.
+const TMS_SUPERVISOR = [...TMS_OPS_VIEW, 'tms.trip.create', 'tms.trip.edit', 'tms.file.upload', 'tms.payment.view', 'tms.payment.create'];
+
 export const ROLE_GRANTS: Partial<Record<RoleName, Partial<Record<ModuleCode, Grant>>>> = {
   Admin: { suite: all, tms: all, hrms: all, finance: all },
-  CEO: {
-    tms: or(view, codes('tms.data.export')),
-    hrms: view,
-    finance: or(view, codes('finance.imprest.approve', 'finance.salary.approve')),
+  // CEO: every row of the sheet is Yes. User management stays with Admin.
+  CEO: { tms: all, hrms: all, finance: all },
+  // TMS: MIS only (no daily entry).
+  Driver: { tms: codes('tms.report.view') },
+  // TMS operations without master creation; Finance: raise imprest.
+  Supervisor: {
+    tms: codes(...TMS_SUPERVISOR),
+    finance: codes('finance.imprest.view', 'finance.imprest.create'),
   },
-  'GM Ops': { tms: (p) => p.code !== 'tms.data.import' },
-  'Ops Head': { tms: (p) => p.action !== 'delete' },
-  Supervisor: { tms: (p) => ['view', 'create', 'edit'].includes(p.action) || ['tms.data.export', 'tms.file.upload'].includes(p.code) },
-  Viewer: { tms: or(view, codes('tms.data.export')), hrms: view, finance: view },
-  Driver: { tms: codes('tms.trip.view', 'tms.vehicle.view') },
-  Billing: {
-    tms: or((p) => p.resource === 'billing', codes('tms.trip.view', 'tms.payment.view')),
-    finance: codes('finance.invoice.view', 'finance.invoice.create', 'finance.vendor_invoice.view', 'finance.vendor_invoice.create'),
+  // TMS: Supervisor + import/export + payment sheet approval. Finance: budget, P&L, imprest, Level-1 approval, invoice master.
+  'GM Ops': {
+    tms: codes(...TMS_SUPERVISOR, 'tms.payment.edit', 'tms.billing.view', 'tms.data.export', 'tms.data.import'),
+    finance: codes(
+      'finance.budget.view', 'finance.budget.edit', 'finance.actual.view',
+      'finance.imprest.view', 'finance.imprest.create', 'finance.imprest.approve', 'finance.invoice.view',
+    ),
   },
+  // CRM: customer + project. TMS: payment sheets. Finance: budget, P&L, payment sheets, vendor bills, invoice master, others.
+  // No invoice generation, no imprest request.
   Accounts: {
-    tms: or((p) => p.resource === 'payment', codes('tms.billing.view')),
-    finance: (p) => p.action !== 'approve',
+    tms: codes(
+      'tms.customer.view', 'tms.customer.create', 'tms.customer.edit',
+      'tms.project.view', 'tms.project.create', 'tms.project.edit', 'tms.location.view',
+      'tms.payment.view', 'tms.payment.create', 'tms.payment.edit', 'tms.billing.view',
+    ),
+    finance: codes(
+      'finance.budget.view', 'finance.budget.edit', 'finance.actual.view', 'finance.actual.edit', 'finance.report.run',
+      'finance.imprest.view', 'finance.salary.view', 'finance.bank_sheet.view', 'finance.bank_sheet.create',
+      'finance.vendor_invoice.view', 'finance.vendor_invoice.create', 'finance.invoice.view',
+    ),
   },
-  Approver: { finance: or(view, codes('finance.imprest.approve', 'finance.salary.approve')) },
-  HR: { hrms: (p) => p.code !== 'hrms.masterdata.edit' },
+  // Finance: invoice generation + invoice master only.
+  Billing: { finance: codes('finance.invoice.view', 'finance.invoice.create', 'finance.invoice.edit', 'finance.report.run') },
+  // HRMS: everything except task upload / task update (masters stay Admin).
+  HR: { hrms: (p) => !['hrms.masterdata.edit', 'hrms.task.create', 'hrms.task.edit'].includes(p.code) },
+  // HRMS self-service. Own assets, policies, payslips, task status and KRA go through hrms.self.*.
   Employee: {
     hrms: codes(
       'hrms.dashboard.view', 'hrms.attendance.view', 'hrms.leave.view', 'hrms.leave.create',
-      'hrms.expense.view', 'hrms.expense.create', 'hrms.task.view', 'hrms.task.create', 'hrms.document.view',
+      'hrms.expense.view', 'hrms.expense.create', 'hrms.task.view', 'hrms.document.view',
       'hrms.self.view', 'hrms.self.edit',
     ),
     finance: codes('finance.imprest.view', 'finance.imprest.create'),
   },
+  // HRMS: approve employee requests, increment / promotion. No TMS.
+  'Ops Head': {
+    hrms: codes(
+      'hrms.dashboard.view', 'hrms.employee.view', 'hrms.self.view', 'hrms.self.edit',
+      'hrms.attendance.view', 'hrms.attendance.approve', 'hrms.leave.view', 'hrms.leave.approve',
+      'hrms.expense.view', 'hrms.expense.approve', 'hrms.promotion.view', 'hrms.promotion.edit',
+    ),
+  },
+  // Roles not in the sheet: unchanged.
+  Viewer: { tms: or(view, codes('tms.data.export')), hrms: view, finance: view },
+  Approver: { finance: or(view, codes('finance.imprest.approve', 'finance.salary.approve')) },
   Manager: {
     hrms: codes(
       'hrms.dashboard.view', 'hrms.attendance.view', 'hrms.leave.view', 'hrms.leave.create',

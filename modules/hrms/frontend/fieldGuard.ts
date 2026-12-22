@@ -2,7 +2,7 @@
 // On blur a field is checked by its name / id / label; a mandatory field left empty, a wrong format
 // (Aadhaar, PAN, mobile, email, IFSC, ...) or an impossible date gets MUI's red error look and a message.
 // On submit every empty mandatory field is marked and the first one is scrolled into view.
-// It never blocks saving and never changes a value: the forms' own validation still decides.
+// Invalid or missing fields block the Save/Submit click (with a top banner); values are never changed.
 
 type Rule = { test: RegExp; max?: number; upper?: boolean; msg: string };
 
@@ -95,6 +95,16 @@ function checkDate(el: HTMLInputElement): string | null {
   const y = d.getFullYear();
   if (y < 1900 || y > 2100) return 'Year must be between 1900 and 2100';
   if (/(birth|dob)/i.test(keyOf(el)) && d.getTime() > Date.now()) return 'Date of birth cannot be in the future';
+  // End-type date must not be before the start-type date in the same form (e.g. warranty expiry vs purchase date).
+  const END = /(expiry|expire|end|till|until|valid|to[\s_-]?date|\bto\b|return|closing|relieving|exit|last)/i;
+  const START = /(purchase|start|from|joining|issue|begin|opening|effective|commence|\bfrom\b)/i;
+  const k = keyOf(el);
+  if (END.test(k) && !START.test(k)) {
+    const scope = el.closest('form, .MuiDialog-paper, .MuiCard-root, .MuiPaper-root, main') || document;
+    const startEl = [...scope.querySelectorAll<HTMLInputElement>('input')].find((x) => x !== el && (DATE_TYPES.has(x.type) || isPicker(x)) && START.test(keyOf(x)) && x.value);
+    const sd = startEl ? parseDate(startEl.value.trim()) : null;
+    if (sd && d.getTime() < sd.getTime()) return `${labelOf(el) || 'This date'} cannot be before ${labelOf(startEl!) || 'the start date'}`;
+  }
   return null;
 }
 
@@ -120,12 +130,34 @@ function checkSelect(native: HTMLInputElement): string | null {
   return msg;
 }
 
+function inHrms(el: Element): boolean {
+  return !!el.closest('.mod-hrms') || (location.pathname.startsWith('/hrms') && !!el.closest('.MuiDialog-root, .MuiDrawer-root'));
+}
+
 function inScope(t: EventTarget | null): t is HTMLInputElement | HTMLTextAreaElement {
   if (!(t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement)) return false;
-  if (!t.closest('.mod-hrms') || t.readOnly || t.disabled) return false;
+  if (!inHrms(t) || t.readOnly || t.disabled) return false;
   if (t instanceof HTMLInputElement && SKIP_TYPES.has(t.type)) return false;
   if (t.classList.contains('MuiSelect-nativeInput')) return false;
   return !t.closest('[data-no-guard], .MuiAutocomplete-popper, header, [role="search"]');
+}
+
+
+function showBanner(n: number) {
+  let b = document.getElementById('hv-banner');
+  if (!b) { b = document.createElement('div'); b.id = 'hv-banner'; b.className = 'hv-banner'; document.body.appendChild(b); }
+  b.textContent = `Please fix ${n} highlighted field${n > 1 ? 's' : ''} before saving`;
+  b.classList.add('show');
+  clearTimeout((b as any)._t); (b as any)._t = setTimeout(() => b!.classList.remove('show'), 3500);
+}
+function validateScope(scope: ParentNode): { count: number; first: HTMLElement | null } {
+  let first: HTMLElement | null = null; let count = 0;
+  scope.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea').forEach((el) => {
+    if (el.offsetParent === null && !el.classList.contains('MuiSelect-nativeInput')) return;
+    const msg = el.classList.contains('MuiSelect-nativeInput') ? checkSelect(el as HTMLInputElement) : inScope(el) ? check(el) : null;
+    if (msg) { count++; if (!first) first = boxOf(el); }
+  });
+  return { count, first };
 }
 
 if (typeof document !== 'undefined' && !(window as unknown as { __hrmsGuard?: boolean }).__hrmsGuard) {
@@ -143,7 +175,7 @@ if (typeof document !== 'undefined' && !(window as unknown as { __hrmsGuard?: bo
   document.addEventListener('focusout', (e) => {
     const t = e.target;
     if (inScope(t)) { check(t); return; }
-    if (t instanceof HTMLElement && t.closest('.mod-hrms') && isPicker(t)) {
+    if (t instanceof HTMLElement && inHrms(t) && isPicker(t)) {
       const box = boxOf(t);
       const inp = box?.querySelector('input') as HTMLInputElement | null;
       const rel = (e as FocusEvent).relatedTarget as Node | null;
@@ -151,7 +183,7 @@ if (typeof document !== 'undefined' && !(window as unknown as { __hrmsGuard?: bo
       return;
     }
     // Leaving a required MUI Select.
-    if (t instanceof HTMLElement && t.getAttribute('role') === 'combobox' && t.closest('.mod-hrms')) {
+    if (t instanceof HTMLElement && t.getAttribute('role') === 'combobox' && inHrms(t)) {
       const native = boxOf(t)?.querySelector('input.MuiSelect-nativeInput') as HTMLInputElement | null;
       if (native) setTimeout(() => checkSelect(native), 0);
     }
@@ -163,20 +195,34 @@ if (typeof document !== 'undefined' && !(window as unknown as { __hrmsGuard?: bo
     if (inScope(t) && boxOf(t)?.classList.contains('hv-error')) check(t);
     if (t instanceof HTMLInputElement && t.classList.contains('MuiSelect-nativeInput') && boxOf(t)?.classList.contains('hv-error')) checkSelect(t);
   };
+  const recheckEnds = (e: Event) => {
+    const t = e.target as HTMLElement;
+    if (!(t instanceof HTMLInputElement) || !inHrms(t) || !(DATE_TYPES.has(t.type) || isPicker(t))) return;
+    const scope = t.closest('form, .MuiDialog-paper, .MuiCard-root, .MuiPaper-root, main');
+    scope?.querySelectorAll<HTMLInputElement>('input').forEach((x) => { if (x !== t && x.value && (DATE_TYPES.has(x.type) || isPicker(x))) check(x); });
+  };
+  document.addEventListener('change', recheckEnds);
   document.addEventListener('input', recheck);
   document.addEventListener('change', recheck);
 
   // On submit: mark every empty mandatory field and bring the first into view. Does not stop the submit.
   document.addEventListener('submit', (e) => {
     const form = e.target;
-    if (!(form instanceof HTMLFormElement) || !form.closest('.mod-hrms')) return;
-    let first: HTMLElement | null = null;
-    form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea').forEach((el) => {
-      if (el.offsetParent === null && !el.classList.contains('MuiSelect-nativeInput')) return; // hidden tab / step
-      const msg = el.classList.contains('MuiSelect-nativeInput') ? checkSelect(el as HTMLInputElement) : inScope(el) ? check(el) : null;
-      if (msg && !first) first = boxOf(el);
-    });
-    if (first) (first as HTMLElement).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (!(form instanceof HTMLFormElement) || !inHrms(form)) return;
+    const { count, first } = validateScope(form);
+    if (count) { e.preventDefault(); e.stopImmediatePropagation(); showBanner(count); (first as HTMLElement | null)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  }, true);
+
+  // Most HRMS forms save from a button, not a <form> submit: do the same marking on Save/Submit clicks.
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement)?.closest?.('button');
+    if (!btn || !inHrms(btn) || btn.closest('form')) return;
+    const text = (btn.textContent || '').trim();
+    if (!/^(save|submit|create|update|add|generate|apply|send|proceed)\b/i.test(text)) return;
+    const scope = btn.closest('.MuiDialog-paper') || btn.closest('.MuiPaper-root, .MuiCard-root')?.parentElement || btn.closest('main') || document.querySelector('.mod-hrms main');
+    if (!scope) return;
+    const { count, first } = validateScope(scope);
+    if (count) { e.preventDefault(); e.stopImmediatePropagation(); showBanner(count); (first as HTMLElement | null)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   }, true);
 }
 

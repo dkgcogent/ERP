@@ -73,17 +73,17 @@ function App() {
               </ProtectedRoute>
             } />
             <Route path="daily-vehicle-transaction" element={
-              <ProtectedRoute>
+              <ProtectedRoute permission="tms.trip.view">
                 <DailyVehicleTransactionForm />
               </ProtectedRoute>
             } />
             <Route path="fixed-transactions" element={
-              <ProtectedRoute>
+              <ProtectedRoute permission="tms.trip.view">
                 <FixedTransactionForm />
               </ProtectedRoute>
             } />
             <Route path="adhoc-transactions" element={
-              <ProtectedRoute>
+              <ProtectedRoute permission="tms.trip.view">
                 <AdhocTransactionForm />
               </ProtectedRoute>
             } />
@@ -93,7 +93,7 @@ function App() {
               </ProtectedRoute>
             } />
             <Route path="billing" element={
-              <ProtectedRoute>
+              <ProtectedRoute permission="tms.billing.view">
                 <BillingForm />
               </ProtectedRoute>
             } />
@@ -114,7 +114,7 @@ function App() {
             } />
 
             <Route path="notification-settings" element={
-              <ProtectedRoute>
+              <ProtectedRoute permission="tms.notification.view">
                 <NotificationSettings />
               </ProtectedRoute>
             } />

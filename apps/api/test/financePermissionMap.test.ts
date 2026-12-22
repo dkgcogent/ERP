@@ -64,10 +64,10 @@ describe('Finance permission map', () => {
     ]) expect(can('Employee', m, p), `${m} ${p}`).toBe(false);
   });
 
-  it('lets Billing create invoices but not approve or edit budgets', () => {
-    for (const [m, p] of [['POST', '/invoicing'], ['GET', '/invoicing/customers'], ['POST', '/vendors/save']])
+  it('lets Billing create invoices but not vendor bills, approvals or budgets (access matrix)', () => {
+    for (const [m, p] of [['POST', '/invoicing'], ['GET', '/invoicing/customers']])
       expect(can('Billing', m, p), `${m} ${p}`).toBe(true);
-    for (const [m, p] of [['POST', '/budget/salaries'], ['PUT', '/salaries/sheets/1/status']])
+    for (const [m, p] of [['POST', '/vendors/save'], ['POST', '/budget/salaries'], ['PUT', '/salaries/sheets/1/status']])
       expect(can('Billing', m, p), `${m} ${p}`).toBe(false);
   });
 

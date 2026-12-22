@@ -326,7 +326,7 @@ const Header: React.FC<HeaderProps> = ({ onToggleSidebar, sidebarOpen = true }) 
               },
             }}
             transformOrigin={{ horizontal: 'right', vertical: 'top' }}
-            anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
+            anchorOrigin={{ horizontal: 'center', vertical: 'top' }}
           >
             {/* Header */}
             <Box sx={{
@@ -512,7 +512,7 @@ const Header: React.FC<HeaderProps> = ({ onToggleSidebar, sidebarOpen = true }) 
               },
             }}
             transformOrigin={{ horizontal: 'right', vertical: 'top' }}
-            anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
+            anchorOrigin={{ horizontal: 'center', vertical: 'top' }}
           >
             <Box sx={{ p: 2, borderBottom: '1px solid rgba(0, 0, 0, 0.08)' }}>
               <Typography variant="body2" sx={{ fontWeight: 600 }}>
