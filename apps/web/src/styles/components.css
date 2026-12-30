@@ -17,6 +17,7 @@
 .s-field { display: flex; flex-direction: column; gap: var(--s-space-1); margin-bottom: var(--s-space-4); }
 .s-field--tight { margin-bottom: var(--s-space-2); }
 .s-field__label { font-weight: 550; font-size: var(--s-fs-sm); color: var(--s-text); }
+.s-req { color: var(--s-danger); }
 .s-field__hint { font-size: var(--s-fs-xs); color: var(--s-text-3); }
 .s-field__error { font-size: var(--s-fs-xs); color: var(--s-danger); }
 .s-input, .s-select {
@@ -25,7 +26,7 @@
   background: var(--s-surface); color: var(--s-text); font: inherit;
 }
 .s-input:focus, .s-select:focus { outline: none; border-color: var(--s-primary); box-shadow: var(--s-focus); }
-.s-input[aria-invalid='true'] { border-color: var(--s-danger); }
+.s-input[aria-invalid='true'], .s-select[aria-invalid='true'] { border-color: var(--s-danger); }
 .s-input:disabled { background: var(--s-surface-2); color: var(--s-text-3); }
 .s-input--date { max-width: 180px; }
 .s-input-group { display: flex; gap: var(--s-space-2); }

@@ -12,13 +12,18 @@ export const userDetailsSchema = z.object({
 });
 export type UserDetails = z.infer<typeof userDetailsSchema>;
 
+/** New users must have a mobile number. Older users may not have one, so editing them stays possible without it. */
+export const newUserDetailsSchema = userDetailsSchema.extend({
+  mobile: z.string().trim().min(1, 'Enter the mobile number').regex(/^[0-9]{10}$/, 'Enter a 10-digit mobile number'),
+});
+
 const required = (message: string) => z.string().trim().min(1, message);
 
 /** Employee fields of the New user form. Same required fields as HRMS > Add employee; select values stay strings until submit. */
 export const newEmployeeSchema = z
   .object({
     gender: required('Choose the gender'),
-    dateOfBirth: required('Enter the date of birth'),
+    dateOfBirth: required('Enter the date of birth').refine((d) => !d || new Date(d) < new Date(), 'Date of birth must be in the past'),
     joiningDate: required('Enter the joining date'),
     address: required('Enter the address').max(500, 'Address is too long'),
     city: required('Enter the city').max(100, 'City is too long'),

@@ -31,10 +31,10 @@ export const newEmployeeSchema = z
 
 export type NewEmployeeInput = z.infer<typeof newEmployeeSchema>;
 
-/** "Asha Rani Verma" -> Asha / Rani / Verma. Returns null when there is no last name (HRMS requires one). */
-export function splitFullName(fullName: string): { first: string; middle: string | null; last: string } | null {
+/** "Asha Rani Verma" -> Asha / Rani / Verma. A single name gives an empty last name (the column is NOT NULL). */
+export function splitFullName(fullName: string): { first: string; middle: string | null; last: string } {
   const parts = fullName.trim().split(/\s+/);
-  if (parts.length < 2) return null;
+  if (parts.length < 2) return { first: parts[0], middle: null, last: '' };
   return { first: parts[0], middle: parts.slice(1, -1).join(' ') || null, last: parts[parts.length - 1] };
 }
 
@@ -59,7 +59,6 @@ export async function createHrmsEmployee(
   e: NewEmployeeInput,
 ): Promise<{ id: number; code: string }> {
   const name = splitFullName(person.fullName);
-  if (!name) throw badRequest('Enter the first and last name to create an HRMS employee');
   if (!person.mobile || !/^[0-9]{10}$/.test(person.mobile)) throw badRequest('Enter a 10-digit mobile number to create an HRMS employee');
 
   for (const [key, table, label] of MASTERS) {

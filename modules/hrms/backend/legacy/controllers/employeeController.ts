@@ -375,10 +375,10 @@ export const updateEmployee = async (req: Request, res: Response) => {
   } = req.body;
 
   // Validate required fields
-  if (!firstName || !lastName || !dateOfBirth || !mobile || !manpowerTypeId || !departmentId || !designationId || !workLocationId || !shiftId || !joiningDate) {
+  if (!firstName || !dateOfBirth || !mobile || !manpowerTypeId || !departmentId || !designationId || !workLocationId || !shiftId || !joiningDate) {
     return res.status(400).json({
       success: false,
-      message: 'Required fields are missing: firstName, lastName, dateOfBirth, mobile, manpowerTypeId, departmentId, designationId, workLocationId, shiftId, joiningDate'
+      message: 'Required fields are missing: firstName, dateOfBirth, mobile, manpowerTypeId, departmentId, designationId, workLocationId, shiftId, joiningDate'
     });
   }
 
@@ -436,7 +436,7 @@ export const updateEmployee = async (req: Request, res: Response) => {
     const formattedJoiningDate = formatDateForMySQL(joiningDate);
 
     const updateData = [
-      employeeId, firstName, middleName, lastName, gender, formattedDateOfBirth, mobile, email, workEmail, address, city, state, pincode, photoPath, manpowerTypeId, departmentId, designationId, workLocationId, shiftId, formattedJoiningDate, status, 
+      employeeId, firstName, middleName, lastName || '', gender, formattedDateOfBirth, mobile, email, workEmail, address, city, state, pincode, photoPath, manpowerTypeId, departmentId, designationId, workLocationId, shiftId, formattedJoiningDate, status, 
       Number(bankId) || null, accountNumber, accountHolderName || null, ifscCode || null, branchName || null, paymentModeId, Number(customerId) || null, Number(projectId) || null,
       emergencyContactName || null, emergencyContactNumber || null, emergencyContactRelation || null, personalEmail || null, alternateNumber || null, maritalStatus || 'SINGLE', bloodGroup || null,
       id
@@ -871,10 +871,10 @@ export const updateEmployeeWithPhoto = async (req: Request, res: Response) => {
   } = req.body;
 
   // Validate required fields
-  if (!firstName || !lastName || !dateOfBirth || !mobile || !manpowerTypeId || !departmentId || !designationId || !workLocationId || !shiftId || !joiningDate) {
+  if (!firstName || !dateOfBirth || !mobile || !manpowerTypeId || !departmentId || !designationId || !workLocationId || !shiftId || !joiningDate) {
     return res.status(400).json({
       success: false,
-      message: 'Required fields are missing: firstName, lastName, dateOfBirth, mobile, manpowerTypeId, departmentId, designationId, workLocationId, shiftId, joiningDate'
+      message: 'Required fields are missing: firstName, dateOfBirth, mobile, manpowerTypeId, departmentId, designationId, workLocationId, shiftId, joiningDate'
     });
   }
 
@@ -950,7 +950,7 @@ export const updateEmployeeWithPhoto = async (req: Request, res: Response) => {
     const formattedJoiningDate = formatDateForMySQL(joiningDate);
 
     const updateData = [
-      employeeId, firstName, middleName, lastName, gender, formattedDateOfBirth, mobile, email, workEmail, address, city, state, pincode, photoFileName, manpowerTypeId, departmentId, designationId, workLocationId, shiftId, formattedJoiningDate, status, 
+      employeeId, firstName, middleName, lastName || '', gender, formattedDateOfBirth, mobile, email, workEmail, address, city, state, pincode, photoFileName, manpowerTypeId, departmentId, designationId, workLocationId, shiftId, formattedJoiningDate, status, 
       Number(bankId) || null, accountNumber, accountHolderName || null, ifscCode || null, branchName || null, paymentModeId, Number(customerId) || null, Number(projectId) || null,
       emergencyContactName || null, emergencyContactNumber || null, emergencyContactRelation || null, personalEmail || null, alternateNumber || null, maritalStatus || 'SINGLE', bloodGroup || null,
       id

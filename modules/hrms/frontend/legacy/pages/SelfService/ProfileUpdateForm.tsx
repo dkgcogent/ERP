@@ -248,7 +248,6 @@ const ProfileUpdateForm: React.FC = () => {
     if (!v(profile.firstName)) e.firstName = 'First name is required';
     else if (!NAME.test(v(profile.firstName))) e.firstName = 'Use letters only (2-50), no email or numbers';
 
-    if (!v(profile.lastName)) e.lastName = 'Last name is required';
     else if (!NAME.test(v(profile.lastName))) e.lastName = 'Use letters only (2-50)';
 
     if (!v(profile.mobile)) e.mobile = 'Mobile number is required';
@@ -445,7 +444,6 @@ const ProfileUpdateForm: React.FC = () => {
               <TextField
                 fullWidth
                 label="Last Name"
-                required
                 value={profile.lastName}
                 onChange={handleInputChange('lastName')}
                 {...fieldError('lastName')}

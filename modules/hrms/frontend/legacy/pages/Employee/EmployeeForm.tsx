@@ -915,7 +915,6 @@ const EmployeeForm: React.FC = () => {
   const validatePersonalStep = () => {
     const errors: FieldError[] = [];
     if (!employee.firstName?.trim()) errors.push(fe(0, 'firstName', 'First Name', 'First Name is required'));
-    if (!employee.lastName?.trim()) errors.push(fe(0, 'lastName', 'Last Name', 'Last Name is required'));
     if (!employee.email?.trim()) errors.push(fe(0, 'email', 'Email', 'Email is required'));
     if (!employee.mobile?.trim()) errors.push(fe(0, 'mobile', 'Mobile Number', 'Mobile number is required'));
     if (!employee.dateOfBirth) errors.push(fe(0, 'dateOfBirth', 'Date of Birth', 'Date of Birth is required'));
@@ -1336,7 +1335,7 @@ const EmployeeForm: React.FC = () => {
                 <TextField fullWidth label="Middle Name" value={employee.middleName || ''} onChange={handleInputChange('middleName')} />
               </Grid>
               <Grid component="div" item xs={12} md={4}>
-                <TextField fullWidth label="Last Name" required value={employee.lastName} onChange={handleInputChange('lastName')} />
+                <TextField fullWidth label="Last Name" value={employee.lastName} onChange={handleInputChange('lastName')} />
               </Grid>
               <Grid component="div" item xs={12} md={4}>
                 <FormControl fullWidth required>

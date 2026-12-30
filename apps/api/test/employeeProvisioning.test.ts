@@ -33,10 +33,10 @@ describe('employee code and name', () => {
     expect(nextEmployeeCode(2026, 'CLPL/2026/999')).toBe('CLPL/2026/1000');
     expect(nextEmployeeCode(2027, undefined)).toBe('CLPL/2027/001');
   });
-  it('splits the full name and requires a last name', () => {
+  it('splits the full name; a single name has an empty last name', () => {
     expect(splitFullName(' Asha  Rani Verma ')).toEqual({ first: 'Asha', middle: 'Rani', last: 'Verma' });
     expect(splitFullName('Asha Verma')).toEqual({ first: 'Asha', middle: null, last: 'Verma' });
-    expect(splitFullName('suraj')).toBeNull();
+    expect(splitFullName('suraj')).toEqual({ first: 'suraj', middle: null, last: '' });
   });
 });
 
@@ -72,13 +72,17 @@ describe('createHrmsEmployee', () => {
     expect(inserts[0].params).toHaveLength(inserts[0].sql.split('?').length - 1);
     expect(inserts[0].params.slice(0, 4)).toEqual([r.code, 'Asha', 'Rani', 'Verma']);
   });
-  it('writes nothing when the email is used, master data is missing, or the name or mobile is incomplete', async () => {
+  it('accepts a single name', async () => {
+    const { conn, inserts } = fakeConn();
+    await createHrmsEmployee(conn, { ...person, fullName: 'suraj' }, employee);
+    expect(inserts[0].params.slice(1, 4)).toEqual(['suraj', null, '']);
+  });
+  it('writes nothing when the email is used, master data is missing, or the mobile is missing', async () => {
     const used = fakeConn({ sameEmail: 'CLPL/2026/002' });
     await expect(createHrmsEmployee(used.conn, person, employee)).rejects.toThrow(/CLPL\/2026\/002 already uses this email/);
     const gone = fakeConn({ missingTable: 'hrms_shifts' });
     await expect(createHrmsEmployee(gone.conn, person, employee)).rejects.toThrow(/Shift not found/);
     const ok = fakeConn();
-    await expect(createHrmsEmployee(ok.conn, { ...person, fullName: 'suraj' }, employee)).rejects.toThrow(/last name/);
     await expect(createHrmsEmployee(ok.conn, { ...person, mobile: null }, employee)).rejects.toThrow(/mobile/);
     expect([...used.inserts, ...gone.inserts, ...ok.inserts]).toEqual([]);
   });

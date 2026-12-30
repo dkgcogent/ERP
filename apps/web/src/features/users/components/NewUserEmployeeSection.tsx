@@ -6,6 +6,7 @@ import { usePincodeAutofill } from '../hooks/usePincodeAutofill';
 import { errorMessage } from '../hooks/useUserMutations';
 import type { NewEmployee } from '../schemas';
 import { usersKeys, usersService } from '../services/usersService';
+import { FieldLabel } from './FieldLabel';
 import { HrmsEmployeePicker } from './HrmsEmployeePicker';
 
 export type EmployeeMode = 'new' | 'existing';
@@ -59,18 +60,18 @@ function EmployeeFields({ form }: { form: UseFormReturn<NewEmployee> }) {
 
   const field = (name: keyof NewEmployee, label: string, control: ReactNode) => (
     <label className="s-field">
-      <span className="s-field__label">{label}</span>
+      <FieldLabel text={label} required />
       {control}
       {errors[name] && <span className="s-field__error">{errors[name]?.message}</span>}
     </label>
   );
   const input = (name: keyof NewEmployee, label: string, type = 'text') =>
-    field(name, label, <input className="s-input" type={type} {...register(name)} aria-invalid={!!errors[name]} />);
+    field(name, label, <input className="s-input" type={type} {...register(name)} aria-required aria-invalid={!!errors[name]} />);
   const select = (name: keyof NewEmployee, label: string, list: Array<{ id: number | string; name: string }>, onChange?: () => void) =>
     field(
       name,
       label,
-      <select className="s-select" {...register(name, { onChange })} aria-invalid={!!errors[name]}>
+      <select className="s-select" {...register(name, { onChange })} aria-required aria-invalid={!!errors[name]}>
         <option value="">Choose…</option>
         {list.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
       </select>,
@@ -100,6 +101,7 @@ function EmployeeFields({ form }: { form: UseFormReturn<NewEmployee> }) {
               inputMode="numeric"
               maxLength={6}
               {...register('pincode', { onChange: () => void onPincodeChange() })}
+              aria-required
               aria-invalid={!!errors.pincode}
             />
             <span className="s-field__hint" aria-live="polite">{hint}</span>

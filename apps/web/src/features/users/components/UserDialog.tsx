@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { ConfirmDialog, Dialog, Spinner } from '@/components/ui';
 import { useAuth } from '@/features/auth';
 import { errorMessage, useUserMutations } from '../hooks/useUserMutations';
-import { emptyEmployee, newEmployeeSchema, userDetailsSchema, type NewEmployee, type UserDetails } from '../schemas';
+import { emptyEmployee, newEmployeeSchema, newUserDetailsSchema, userDetailsSchema, type NewEmployee, type UserDetails } from '../schemas';
 import { usersKeys, usersService } from '../services/usersService';
 import { NewUserEmployeeSection, type EmployeeMode } from './NewUserEmployeeSection';
 import { RoleEditor } from './RoleEditor';
@@ -36,6 +36,7 @@ export function UserDialog({ user, onClose }: { user: SuiteUser | null; onClose:
   const [hrmsEmployeeId, setHrmsEmployeeId] = useState<number | null>(null);
   const [employeeMode, setEmployeeMode] = useState<EmployeeMode>(can('hrms.employee.create') ? 'new' : 'existing');
   const [employeeError, setEmployeeError] = useState<string | null>(null);
+  const [rolesError, setRolesError] = useState(false);
   const [tempPassword, setTempPassword] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<Confirm>(null);
 
@@ -46,7 +47,7 @@ export function UserDialog({ user, onClose }: { user: SuiteUser | null; onClose:
     enabled: !isNew,
   });
   const form = useForm<UserDetails>({
-    resolver: zodResolver(userDetailsSchema),
+    resolver: zodResolver(isNew ? newUserDetailsSchema : userDetailsSchema),
     mode: 'onBlur',
     defaultValues: { fullName: user?.name ?? '', email: user?.email ?? '', username: user?.username ?? '', mobile: user?.mobile ?? '' },
   });
@@ -77,25 +78,24 @@ export function UserDialog({ user, onClose }: { user: SuiteUser | null; onClose:
   const createsEmployee = needsEmployee && employeeMode === 'new';
 
   const submit = async () => {
-    const detailsOk = !isNew || (await form.trigger());
-    const employeeOk = !createsEmployee || (await employeeForm.trigger());
+    const detailsOk = !isNew || (await form.trigger(undefined, { shouldFocus: true }));
+    const employeeOk = !createsEmployee || (await employeeForm.trigger(undefined, { shouldFocus: detailsOk }));
     const details = form.getValues();
     let personOk = true;
-    if (createsEmployee && !/\S\s+\S/.test(details.fullName)) {
-      form.setError('fullName', { message: 'HRMS needs the first and last name' });
-      personOk = false;
-    }
-    if (createsEmployee && !/^[0-9]{10}$/.test((details.mobile ?? '').trim())) {
-      form.setError('mobile', { message: 'HRMS needs a 10-digit mobile number' });
+    // New users: the mobile number is already checked by newUserDetailsSchema.
+    if (!isNew && createsEmployee && !/^[0-9]{10}$/.test((details.mobile ?? '').trim())) {
+      form.setError('mobile', { message: 'Enter a 10-digit mobile number' });
       personOk = false;
     }
     let error: string | null = null;
     if (needsEmployee && employeeMode === 'existing' && !hrmsEmployeeId) error = 'Choose the employee to link';
     // Existing user: the server uses the saved name and mobile, which live on the Details tab.
-    else if (!isNew && createsEmployee && (!personOk || form.formState.isDirty)) error = 'Save the full name and mobile in the Details tab first, then save access.';
+    else if (!isNew && createsEmployee && (!personOk || form.formState.isDirty)) error = 'Save the mobile number in the Details tab first, then save access.';
     setEmployeeError(error);
+    const noRoles = isNew && !roles.length;
+    setRolesError(noRoles);
     if (!isNew && employeeOk && !personOk) setTab('details');
-    if (!detailsOk || !employeeOk || !personOk || error) return;
+    if (!detailsOk || !employeeOk || !personOk || error || noRoles) return;
 
     const access = {
       roles,
@@ -169,8 +169,9 @@ export function UserDialog({ user, onClose }: { user: SuiteUser | null; onClose:
       <Dialog title={isNew ? 'New user' : user.name} onClose={onClose} footer={footer} confirmClose={confirmDiscard}>
         {isNew ? (
           <>
-            <UserDetailsForm form={form} isNew />
-            <h3 className="s-subhead">Module access</h3>
+            <UserDetailsForm form={form} isNew createsEmployee={createsEmployee} />
+            <h3 className="s-subhead">Module access<span className="s-req" aria-hidden="true"> *</span></h3>
+            {rolesError && !roles.length && <p className="s-field__error" role="alert">Choose at least one role</p>}
             {access}
           </>
         ) : (
@@ -182,7 +183,7 @@ export function UserDialog({ user, onClose }: { user: SuiteUser | null; onClose:
                 </button>
               ))}
             </div>
-            {tab === 'details' && <UserDetailsForm form={form} isNew={false} />}
+            {tab === 'details' && <UserDetailsForm form={form} isNew={false} createsEmployee={createsEmployee} />}
             {tab === 'access' && access}
             {tab === 'security' && (
               <UserSecurityPanel
