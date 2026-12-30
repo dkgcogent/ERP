@@ -130,7 +130,8 @@ export function HrmsRoutes() {
 
       {/* Employee Management */}
       <Route path="employees" element={<EmployeeList />} />
-      <Route path="employees/new" element={<EmployeeForm />} />
+      {/* Employees are added in Users & access (owner request 2026-12-30); HRMS only edits them. */}
+      <Route path="employees/new" element={<Navigate to="/employees" replace />} />
       <Route path="employees/edit/:id" element={<EmployeeForm />} />
       <Route path="employees/:id/documents" element={<EmployeeDocuments />} />
       <Route path="employees/:id/profile" element={<EnhancedEmployeeProfile />} />

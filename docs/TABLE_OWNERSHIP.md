@@ -46,7 +46,7 @@ Views: vehicle_master_view, vehicle_relationships_view, vehicle_project_relation
 | Table | Owner | Other users | Access |
 |---|---|---|---|
 | `users` | SUITE | TMS, Finance | R/W login |
-| `hrms_employees` | HRMS | TMS `/api/employees` (R), Finance salaries/imprests (R) | read |
+| `hrms_employees` | HRMS | TMS `/api/employees` (R), Finance salaries/imprests (R), SUITE Users & access (**insert only**, when a new user gets an HRMS role; owner approved 2026-12-30) | read, plus the suite insert |
 | `hrms_assets`, `hrms_designations`, `hrms_work_locations`, `hrms_expense_categories` | HRMS | Finance | read |
 | `hrms_expense_requests`, `hrms_payment_sheets` | HRMS | Finance (salary/imprest approval flows) | **R, plus possibly W**. I'll check the exact statements during the Finance phase. |
 | `customer`, `customer_commercial`, `project`, `vehicle`, `adhoc_transactions`, `fixed_transactions`, `paymentcollection` | TMS | Finance invoicing | read |

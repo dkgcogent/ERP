@@ -6,8 +6,9 @@ import { useForm } from 'react-hook-form';
 import { ConfirmDialog, Dialog, Spinner } from '@/components/ui';
 import { useAuth } from '@/features/auth';
 import { errorMessage, useUserMutations } from '../hooks/useUserMutations';
-import { userDetailsSchema, type UserDetails } from '../schemas';
+import { emptyEmployee, newEmployeeSchema, userDetailsSchema, type NewEmployee, type UserDetails } from '../schemas';
 import { usersKeys, usersService } from '../services/usersService';
+import { NewUserEmployeeSection, type EmployeeMode } from './NewUserEmployeeSection';
 import { RoleEditor } from './RoleEditor';
 import { TempPasswordDialog } from './TempPasswordDialog';
 import { UserDetailsForm } from './UserDetailsForm';
@@ -33,15 +34,24 @@ export function UserDialog({ user, onClose }: { user: SuiteUser | null; onClose:
   const [roles, setRoles] = useState<ModuleRole[]>(user?.roles ?? []);
   const [savedRoles, setSavedRoles] = useState<ModuleRole[]>(user?.roles ?? []);
   const [hrmsEmployeeId, setHrmsEmployeeId] = useState<number | null>(null);
+  const [employeeMode, setEmployeeMode] = useState<EmployeeMode>(can('hrms.employee.create') ? 'new' : 'existing');
+  const [employeeError, setEmployeeError] = useState<string | null>(null);
   const [tempPassword, setTempPassword] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<Confirm>(null);
 
   const catalogue = useQuery({ queryKey: usersKeys.roles, queryFn: usersService.rolesCatalogue, staleTime: 5 * 60_000 });
+  const linked = useQuery({
+    queryKey: usersKeys.linkedEmployee(user?.id ?? 0),
+    queryFn: () => usersService.linkedEmployee(user!.id),
+    enabled: !isNew,
+  });
   const form = useForm<UserDetails>({
     resolver: zodResolver(userDetailsSchema),
     mode: 'onBlur',
     defaultValues: { fullName: user?.name ?? '', email: user?.email ?? '', username: user?.username ?? '', mobile: user?.mobile ?? '' },
   });
+
+  const employeeForm = useForm<NewEmployee>({ resolver: zodResolver(newEmployeeSchema), mode: 'onBlur', defaultValues: emptyEmployee });
 
   const m = useUserMutations(user?.id ?? null, {
     onCreated: (pwd) => setTempPassword(pwd),
@@ -50,16 +60,51 @@ export function UserDialog({ user, onClose }: { user: SuiteUser | null; onClose:
       setRoles(r);
       setSavedRoles(r);
       setHrmsEmployeeId(null);
+      employeeForm.reset(emptyEmployee);
     },
     onActiveChanged: onClose,
     onPasswordReset: (pwd) => setTempPassword(pwd),
     onSettled: () => setConfirm(null),
   });
 
-  const rolesDirty = !sameRoles(roles, savedRoles) || hrmsEmployeeId !== null;
+  const rolesDirty = !sameRoles(roles, savedRoles) || hrmsEmployeeId !== null || employeeForm.formState.isDirty;
   const dirty = form.formState.isDirty || rolesDirty;
   const busy = m.create.isPending || m.saveDetails.isPending || m.saveRoles.isPending;
   const confirmDiscard = () => !dirty || window.confirm('Discard unsaved changes?');
+
+  // An HRMS role needs an employee record, otherwise the person never shows in HRMS > Employees.
+  const needsEmployee = roles.some((r) => r.module === 'hrms') && (isNew || linked.data === null);
+  const createsEmployee = needsEmployee && employeeMode === 'new';
+
+  const submit = async () => {
+    const detailsOk = !isNew || (await form.trigger());
+    const employeeOk = !createsEmployee || (await employeeForm.trigger());
+    const details = form.getValues();
+    let personOk = true;
+    if (createsEmployee && !/\S\s+\S/.test(details.fullName)) {
+      form.setError('fullName', { message: 'HRMS needs the first and last name' });
+      personOk = false;
+    }
+    if (createsEmployee && !/^[0-9]{10}$/.test((details.mobile ?? '').trim())) {
+      form.setError('mobile', { message: 'HRMS needs a 10-digit mobile number' });
+      personOk = false;
+    }
+    let error: string | null = null;
+    if (needsEmployee && employeeMode === 'existing' && !hrmsEmployeeId) error = 'Choose the employee to link';
+    // Existing user: the server uses the saved name and mobile, which live on the Details tab.
+    else if (!isNew && createsEmployee && (!personOk || form.formState.isDirty)) error = 'Save the full name and mobile in the Details tab first, then save access.';
+    setEmployeeError(error);
+    if (!isNew && employeeOk && !personOk) setTab('details');
+    if (!detailsOk || !employeeOk || !personOk || error) return;
+
+    const access = {
+      roles,
+      hrmsEmployeeId: createsEmployee ? null : hrmsEmployeeId,
+      newEmployee: createsEmployee ? employeeForm.getValues() : null,
+    };
+    if (isNew) m.create.mutate({ details, ...access });
+    else m.saveRoles.mutate(access);
+  };
 
   if (tempPassword) return <TempPasswordDialog password={tempPassword} onClose={onClose} />;
 
@@ -75,6 +120,19 @@ export function UserDialog({ user, onClose }: { user: SuiteUser | null; onClose:
       hrmsEmployeeId={hrmsEmployeeId}
       onHrmsEmployeeChange={setHrmsEmployeeId}
       hasHrmsLogin={!isNew && savedRoles.some((r) => r.module === 'hrms')}
+      hrmsSection={
+        needsEmployee ? (
+          <NewUserEmployeeSection
+            mode={employeeMode}
+            onModeChange={(mode) => { setEmployeeMode(mode); setEmployeeError(null); }}
+            canCreate={can('hrms.employee.create')}
+            form={employeeForm}
+            employeeId={hrmsEmployeeId}
+            onEmployeeChange={(id) => { setHrmsEmployeeId(id); setEmployeeError(null); }}
+            error={employeeError}
+          />
+        ) : undefined
+      }
     />
   );
 
@@ -88,7 +146,7 @@ export function UserDialog({ user, onClose }: { user: SuiteUser | null; onClose:
           type="button"
           className="s-btn s-btn--primary"
           disabled={busy}
-          onClick={form.handleSubmit((details) => m.create.mutate({ details, roles, hrmsEmployeeId }))}
+          onClick={() => void submit()}
         >
           {m.create.isPending ? <><Spinner size={16} /> Creating…</> : 'Create user'}
         </button>
@@ -99,7 +157,7 @@ export function UserDialog({ user, onClose }: { user: SuiteUser | null; onClose:
         </button>
       )}
       {!isNew && tab === 'access' && can('suite.role.edit') && (
-        <button type="button" className="s-btn s-btn--primary" disabled={busy || !rolesDirty} onClick={() => m.saveRoles.mutate({ roles, hrmsEmployeeId })}>
+        <button type="button" className="s-btn s-btn--primary" disabled={busy || !rolesDirty || linked.isLoading} onClick={() => void submit()}>
           {m.saveRoles.isPending ? <><Spinner size={16} /> Saving…</> : 'Save access'}
         </button>
       )}

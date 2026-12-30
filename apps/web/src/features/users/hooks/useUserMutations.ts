@@ -2,7 +2,7 @@ import type { ModuleRole } from '@cogent/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/components/ui';
 import { ApiError } from '@/lib/http';
-import type { UserDetails } from '../schemas';
+import type { NewEmployee, UserDetails } from '../schemas';
 import { usersKeys, usersService } from '../services/usersService';
 
 export const errorMessage = (e: unknown) => (e instanceof ApiError ? e.message : 'Something went wrong');
@@ -27,7 +27,7 @@ export function useUserMutations(userId: number | null, cb: Callbacks) {
   };
 
   const create = useMutation({
-    mutationFn: (v: { details: UserDetails; roles: ModuleRole[]; hrmsEmployeeId: number | null }) =>
+    mutationFn: (v: { details: UserDetails; roles: ModuleRole[]; hrmsEmployeeId: number | null; newEmployee: NewEmployee | null }) =>
       usersService.create({
         email: v.details.email,
         fullName: v.details.fullName,
@@ -35,6 +35,7 @@ export function useUserMutations(userId: number | null, cb: Callbacks) {
         mobile: v.details.mobile || null,
         roles: v.roles,
         hrmsEmployeeId: v.hrmsEmployeeId,
+        newEmployee: v.newEmployee,
       }),
     onSuccess: async (r) => {
       await refreshList();
@@ -56,7 +57,8 @@ export function useUserMutations(userId: number | null, cb: Callbacks) {
   });
 
   const saveRoles = useMutation({
-    mutationFn: (v: { roles: ModuleRole[]; hrmsEmployeeId: number | null }) => usersService.setRoles(userId!, v.roles, v.hrmsEmployeeId),
+    mutationFn: (v: { roles: ModuleRole[]; hrmsEmployeeId: number | null; newEmployee: NewEmployee | null }) =>
+      usersService.setRoles(userId!, v.roles, v.hrmsEmployeeId, v.newEmployee),
     onSuccess: async (u) => {
       await refreshList();
       toast.success('Access updated');

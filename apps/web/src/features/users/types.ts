@@ -1,4 +1,5 @@
 import type { ModuleCode, ModuleRole } from '@cogent/shared';
+import type { NewEmployee } from './schemas';
 
 export interface RolesCatalogue {
   modules: Array<{ code: ModuleCode; label: string }>;
@@ -12,6 +13,19 @@ export interface HrmsEmployeeOption {
   name: string;
   email: string | null;
   hasLogin: boolean;
+}
+
+interface Option {
+  id: number;
+  name: string;
+}
+
+export interface EmployeeFormOptions {
+  manpowerTypes: Option[];
+  departments: Option[];
+  designations: Array<Option & { departmentId: number | null }>;
+  workLocations: Option[];
+  shifts: Option[];
 }
 
 export interface UserListQuery {
@@ -29,6 +43,7 @@ export interface CreateUserBody {
   mobile?: string | null;
   roles: ModuleRole[];
   hrmsEmployeeId?: number | null;
+  newEmployee?: NewEmployee | null;
 }
 
 export type UpdateUserBody = Partial<{ fullName: string; mobile: string | null; username: string | null; isActive: boolean }>;

@@ -10,6 +10,7 @@ import {
 } from '../../shared';
 import { buildLegacyUser, invalidateHrmsProfile } from '../adapters';
 import { writeAudit, type AuditEntry } from '../audit/auditService';
+import { createHrmsEmployee, linkedEmployee, type NewEmployeeInput } from './employeeProvisioning';
 import { syncLegacyPasswords } from './legacySync';
 import { forcePasswordChange, hashPassword, issueTempPassword } from '../auth/passwords';
 import { badRequest, conflict, forbidden, notFound } from '../errors';
@@ -295,36 +296,68 @@ export interface CreateUserInput {
   mobile?: string | null;
   password?: string | null; // omitted -> generated temp password returned once
   roles: ModuleRole[];
+  /** With an HRMS role, exactly one of these: link an existing employee, or create one with the login. */
   hrmsEmployeeId?: number | null;
+  newEmployee?: NewEmployeeInput | null;
+}
+
+/** An HRMS login without an employee record never shows in HRMS > Employees, so it is refused. */
+export function assertEmployeeChoice(input: Pick<CreateUserInput, 'roles' | 'hrmsEmployeeId' | 'newEmployee'>, actor: SuiteAccess) {
+  const wantsHrms = input.roles.some((r) => r.module === 'hrms');
+  if (input.newEmployee && input.hrmsEmployeeId) throw badRequest('Link an existing employee or create a new one, not both');
+  if (input.newEmployee && !wantsHrms) throw badRequest('Choose an HRMS role to create an HRMS employee');
+  if (wantsHrms && !input.newEmployee && !input.hrmsEmployeeId) {
+    throw badRequest('HRMS access needs an employee record: link an existing employee or enter the employee details');
+  }
+  if (input.newEmployee && !actor.superAdmin && !actor.permissions.has('hrms.employee.create')) {
+    throw forbidden('You do not have permission to create HRMS employees');
+  }
 }
 
 export async function createUser(input: CreateUserInput, actor: SuiteAccess, ctx: Ctx) {
   assertAssignable(input.roles, actor);
+  assertEmployeeChoice(input, actor);
   const email = input.email.trim().toLowerCase();
-  const username = input.username?.trim() || null;
+  const fullName = input.fullName.trim();
+  const mobile = input.mobile?.trim() || null;
   const tempPassword = input.password ? null : issueTempPassword();
   const hash = await hashPassword(input.password || tempPassword!);
 
   const id = await withTransaction(async (conn) => {
+    const employee = input.newEmployee ? await createHrmsEmployee(conn, { email, fullName, mobile }, input.newEmployee) : null;
+    // Same as HRMS: a new employee signs in with the employee code unless the admin typed a username.
+    const username = input.username?.trim() || employee?.code || null;
     const [dupe] = await conn.query<RowDataPacket[]>(
       'SELECT email, username FROM central_users WHERE email = ? OR (username IS NOT NULL AND username = ?) LIMIT 1',
       [email, username],
     );
     if (dupe[0]) throw conflict(dupe[0].email === email ? 'A user with this email already exists' : 'This username is taken');
+    if (employee) {
+      // Never attach the new employee to somebody else's old HRMS login.
+      const [oldLogin] = await conn.query<RowDataPacket[]>('SELECT id FROM hrms_users WHERE username = ? LIMIT 1', [username]);
+      if (oldLogin[0]) throw conflict(`An HRMS login named ${username} already exists. Enter a different username.`);
+    }
 
     const [ins] = await conn.query<ResultSetHeader>(
       `INSERT INTO central_users (email, username, full_name, mobile, password_hash, is_active, must_reset_password, password_source)
        VALUES (?, ?, ?, ?, ?, 1, 1, 'suite')`,
-      [email, username, input.fullName.trim(), input.mobile?.trim() || null, hash],
+      [email, username, fullName, mobile, hash],
     );
     const newId = ins.insertId;
     await replaceRoles(conn, newId, input.roles);
     await ensureLegacyAccounts(
       conn,
-      { id: newId, email, username, full_name: input.fullName.trim(), password_hash: hash },
+      { id: newId, email, username, full_name: fullName, password_hash: hash },
       input.roles,
-      input.hrmsEmployeeId,
+      employee?.id ?? input.hrmsEmployeeId,
     );
+    if (employee) {
+      await conn.query('UPDATE hrms_users SET department_id = ? WHERE employee_id = ?', [input.newEmployee!.departmentId, employee.id]);
+      await writeAudit(
+        { ...ctx, module: 'hrms', action: 'create', entity: 'hrms_employees', entityId: employee.id, after: { employeeCode: employee.code, centralUserId: newId } },
+        conn,
+      );
+    }
     const after = await getSuiteUser(newId, conn);
     await writeAudit({ ...ctx, module: 'suite', action: 'create', entity: 'central_users', entityId: newId, after }, conn);
     return newId;
@@ -375,15 +408,38 @@ export async function updateUser(id: number, patch: UpdateUserInput, actor: Suit
   return getSuiteUser(id);
 }
 
-export async function setUserRoles(id: number, roles: ModuleRole[], hrmsEmployeeId: number | null | undefined, actor: SuiteAccess, ctx: Ctx) {
+export async function setUserRoles(
+  id: number,
+  { roles, hrmsEmployeeId, newEmployee }: Pick<CreateUserInput, 'roles' | 'hrmsEmployeeId' | 'newEmployee'>,
+  actor: SuiteAccess,
+  ctx: Ctx,
+) {
   assertAssignable(roles, actor);
   await withTransaction(async (conn) => {
     const c = await lockCentral(conn, id);
     const before = await getSuiteUser(id, conn);
     if (before.roles.some((r) => r.role === 'Super Admin') && !actor.superAdmin) throw forbidden('Only a Super Admin can change a Super Admin');
     await assertNotLastSuperAdmin(conn, id, roles);
+    const linked = await linkedEmployee(id, conn);
+    if (linked && newEmployee) throw conflict(`This user is already linked to HRMS employee ${linked.code}`);
+    assertEmployeeChoice({ roles, hrmsEmployeeId: hrmsEmployeeId ?? linked?.id, newEmployee }, actor);
+    const employee = newEmployee
+      ? await createHrmsEmployee(conn, { email: c.email, fullName: c.full_name ?? '', mobile: c.mobile }, newEmployee)
+      : null;
+    if (employee && !c.username) {
+      // The HRMS list shows the employee code as the login name, so make it work as one.
+      const [taken] = await conn.query<RowDataPacket[]>('SELECT id FROM central_users WHERE username = ?', [employee.code]);
+      if (!taken[0]) await conn.query('UPDATE central_users SET username = ? WHERE id = ?', [employee.code, id]);
+    }
     await replaceRoles(conn, id, roles);
-    await ensureLegacyAccounts(conn, c, roles, hrmsEmployeeId);
+    await ensureLegacyAccounts(conn, c, roles, employee?.id ?? hrmsEmployeeId);
+    if (employee) {
+      await conn.query('UPDATE hrms_users SET department_id = ? WHERE employee_id = ?', [newEmployee!.departmentId, employee.id]);
+      await writeAudit(
+        { ...ctx, module: 'hrms', action: 'create', entity: 'hrms_employees', entityId: employee.id, after: { employeeCode: employee.code, centralUserId: id } },
+        conn,
+      );
+    }
     const after = await getSuiteUser(id, conn);
     await writeAudit({ ...ctx, module: 'suite', action: 'role_change', entity: 'central_users', entityId: id, before: before.roles, after: after.roles }, conn);
   });

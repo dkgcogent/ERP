@@ -516,22 +516,6 @@ const Dashboard: React.FC = () => {
               <Button
                 fullWidth
                 variant="contained"
-                size="large"
-                startIcon={<PersonAddIcon />}
-                onClick={() => navigate('/employees/new')}
-                sx={{
-                  py: 2,
-                  flexDirection: 'column',
-                  gap: 1,
-                  height: '80px',
-                  '&:hover': { transform: 'scale(1.02)' }
-                }}
-              >
-                Add Employee
-              </Button>
-              <Button
-                fullWidth
-                variant="contained"
                 color="secondary"
                 size="large"
                 startIcon={<PeopleIcon />}

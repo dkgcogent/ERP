@@ -9,6 +9,7 @@ import { authenticate } from './rbac/authenticate';
 import { requirePermission } from './rbac/requirePermission';
 import { createUser, getSuiteUser, listUsers, meResponse, resetPassword, setPassword, setUserRoles, updateUser } from './users/userService';
 import { passwordPolicy } from './auth/passwords';
+import { employeeFormOptions, linkedEmployee, newEmployeeSchema } from './users/employeeProvisioning';
 
 const router = Router();
 router.use(authenticate);
@@ -58,6 +59,7 @@ router.post(
       password: z.string().min(10).max(128).regex(/[A-Za-z]/).regex(/[0-9]/).nullish(),
       roles: z.array(roleSchema).max(20).default([]),
       hrmsEmployeeId: z.coerce.number().int().positive().nullish(),
+      newEmployee: newEmployeeSchema.nullish(),
     }),
   }),
   asyncHandler(async (req, res) => {
@@ -90,13 +92,17 @@ router.put(
   requirePermission('suite.role.edit'),
   validate({
     params: idParams,
-    body: z.object({ roles: z.array(roleSchema).max(20), hrmsEmployeeId: z.coerce.number().int().positive().nullish() }),
+    body: z.object({
+      roles: z.array(roleSchema).max(20),
+      hrmsEmployeeId: z.coerce.number().int().positive().nullish(),
+      newEmployee: newEmployeeSchema.nullish(),
+    }),
   }),
   asyncHandler(async (req, res) => {
     res.locals.auditHandled = true;
     res.json({
       success: true,
-      data: await setUserRoles(Number(req.params.id), req.body.roles, req.body.hrmsEmployeeId, req.suiteUser!, auditContext(req)),
+      data: await setUserRoles(Number(req.params.id), req.body, req.suiteUser!, auditContext(req)),
     });
   }),
 );
@@ -114,6 +120,11 @@ router.post('/users/:id/set-password', requirePermission('suite.user.edit'), val
   res.locals.auditHandled = true;
   res.json({ success: true, data: await setPassword(Number(req.params.id), req.body.password, req.suiteUser!, auditContext(req)) });
 }));
+// The HRMS employee linked to this user (null = missing from HRMS > Employees)
+router.get('/users/:id/hrms-employee', requirePermission('suite.user.view'), validate({ params: idParams }), asyncHandler(async (req, res) => {
+  res.json({ success: true, data: await linkedEmployee(Number(req.params.id)) });
+}));
+
 // HRMS employees that have no login yet (for linking when granting HRMS access)
 router.get('/hrms-employees', requirePermission('suite.user.create', 'suite.role.edit'), validate({
   query: z.object({ q: z.string().trim().max(100).optional() }),
@@ -131,6 +142,11 @@ router.get('/hrms-employees', requirePermission('suite.user.create', 'suite.role
     [q ?? '', like, like, like, like],
   );
   res.json({ success: true, data: rows.map((r) => ({ id: r.id, code: r.code, name: r.name, email: r.email, hasLogin: !!r.hrms_user_id })) });
+}));
+
+// Dropdown values for creating an employee together with the login
+router.get('/hrms-employee-options', requirePermission('suite.user.create', 'suite.role.edit'), asyncHandler(async (_req, res) => {
+  res.json({ success: true, data: await employeeFormOptions() });
 }));
 
 // --------------------------------------------------------------- roles & permissions (read)

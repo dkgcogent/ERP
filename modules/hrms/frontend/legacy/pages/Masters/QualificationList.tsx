@@ -58,17 +58,17 @@ const QualificationList: React.FC = () => {
   });
   const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' });
 
+  // Values must match the hrms_qualifications.level enum; anything else is rejected by the database.
   const qualificationLevels = [
-    'Primary',
-    'Secondary',
-    'Higher Secondary',
-    'Diploma',
-    'Graduate',
-    'Undergraduate',
-    'Postgraduate',
-    'Doctorate',
-    'Professional',
+    { value: 'SCHOOL', label: 'School (10th / 12th)' },
+    { value: 'DIPLOMA', label: 'Diploma' },
+    { value: 'UNDERGRADUATE', label: 'Graduate / Undergraduate' },
+    { value: 'POSTGRADUATE', label: 'Postgraduate' },
+    { value: 'DOCTORATE', label: 'Doctorate' },
+    { value: 'PROFESSIONAL', label: 'Professional' },
   ];
+
+  const getLevelLabel = (level: string) => qualificationLevels.find((l) => l.value === level)?.label ?? level;
 
   useEffect(() => {
     loadQualifications();
@@ -169,14 +169,12 @@ const QualificationList: React.FC = () => {
 
   const getLevelColor = (level: string) => {
     const colors = {
-      'Primary': 'default',
-      'Secondary': 'primary',
-      'Higher Secondary': 'secondary',
-      'Diploma': 'info',
-      'Undergraduate': 'success',
-      'Postgraduate': 'warning',
-      'Doctorate': 'error',
-      'Professional': 'default',
+      'SCHOOL': 'primary',
+      'DIPLOMA': 'info',
+      'UNDERGRADUATE': 'success',
+      'POSTGRADUATE': 'warning',
+      'DOCTORATE': 'error',
+      'PROFESSIONAL': 'default',
     };
     return colors[level] || 'default';
   };
@@ -219,7 +217,7 @@ const QualificationList: React.FC = () => {
                   <TableCell>{qualification.description}</TableCell>
                   <TableCell>
                     <Chip
-                      label={qualification.level}
+                      label={getLevelLabel(qualification.level)}
                       color={getLevelColor(qualification.level)}
                       size="small"
                       variant="outlined"
@@ -297,8 +295,8 @@ const QualificationList: React.FC = () => {
                 onChange={(e) => setFormData({ ...formData, level: e.target.value })}
               >
                 {qualificationLevels.map((level) => (
-                  <MenuItem key={level} value={level}>
-                    {level}
+                  <MenuItem key={level.value} value={level.value}>
+                    {level.label}
                   </MenuItem>
                 ))}
               </Select>

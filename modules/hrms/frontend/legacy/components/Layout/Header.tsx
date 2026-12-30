@@ -189,7 +189,6 @@ const Header: React.FC<HeaderProps> = ({ onToggleSidebar, sidebarOpen = true }) 
     const path = location.pathname;
     if (path === '/dashboard') return 'Dashboard';
     if (path === '/employees') return 'Employee Management';
-    if (path === '/employees/new') return 'Add New Employee';
     if (path.startsWith('/employees/edit/')) return 'Edit Employee';
     if (path === '/performance/kpi-list') return 'KPI List';
     if (path === '/performance/kpi/create') return 'Create KPI';

@@ -1,4 +1,5 @@
 import type { ModuleCode, ModuleRole } from '@cogent/shared';
+import type { ReactNode } from 'react';
 import { useAuth } from '@/features/auth';
 import type { RolesCatalogue } from '../types';
 import { HrmsEmployeePicker } from './HrmsEmployeePicker';
@@ -13,10 +14,12 @@ interface Props {
   onHrmsEmployeeChange: (id: number | null) => void;
   /** HRMS login already exists for this user (then linking an employee is optional). */
   hasHrmsLogin?: boolean;
+  /** Replaces the plain employee picker (New user form: link or create an employee). */
+  hrmsSection?: ReactNode;
 }
 
 /** One block per module; a user can hold several roles per module (e.g. HRMS_ADMIN + FINANCE_VIEWER). */
-export function RoleEditor({ catalogue, value, onChange, hrmsEmployeeId, onHrmsEmployeeChange, hasHrmsLogin }: Props) {
+export function RoleEditor({ catalogue, value, onChange, hrmsEmployeeId, onHrmsEmployeeChange, hasHrmsLogin, hrmsSection }: Props) {
   const { me } = useAuth();
   const isSelected = (module: ModuleCode, role: string) => value.some((r) => r.module === module && r.role === role);
   const toggle = (module: ModuleCode, role: string) =>
@@ -45,7 +48,7 @@ export function RoleEditor({ catalogue, value, onChange, hrmsEmployeeId, onHrmsE
                 </label>
               ))}
             </div>
-            {m === 'hrms' && wantsHrms && (
+            {m === 'hrms' && wantsHrms && (hrmsSection ??
               <HrmsEmployeePicker value={hrmsEmployeeId} onChange={onHrmsEmployeeChange} optional={hasHrmsLogin} />
             )}
           </fieldset>

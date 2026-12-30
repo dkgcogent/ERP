@@ -20,17 +20,13 @@ import {
   InputLabel,
   Select,
   MenuItem,
-  Tooltip,
 } from '@mui/material';
 import {
-  Add as AddIcon,
   Search as SearchIcon,
   Edit as EditIcon,
   Delete as DeleteIcon,
   FilterList as FilterIcon,
   Download as DownloadIcon,
-  Visibility as VisibilityIcon,
-  VisibilityOff as VisibilityOffIcon,
 } from '@mui/icons-material';
 import { useNavigate } from '@hrms/router';
 import { Employee, apiService, Department } from '../../services/api';
@@ -45,15 +41,6 @@ const EmployeeList: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [departmentFilter, setDepartmentFilter] = useState('');
-  const [showPasswords, setShowPasswords] = useState<{ [key: number]: boolean }>({});
-
-  const togglePasswordVisibility = (id: number) => {
-    setShowPasswords((prev) => ({
-      ...prev,
-      [id]: !prev[id],
-    }));
-  };
-
   const loadEmployees = useCallback(async () => {
     try {
       const filters: any = {};
@@ -185,9 +172,6 @@ const EmployeeList: React.FC = () => {
         <Box sx={{ display: 'flex', gap: 1 }}>
           <Button variant="outlined" startIcon={<DownloadIcon />} onClick={exportToCSV} sx={{ borderRadius: 2 }}>
             Export CSV
-          </Button>
-          <Button variant="contained" startIcon={<AddIcon />} onClick={() => navigate('/employees/new')} sx={{ borderRadius: 2 }}>
-            Add Employee
           </Button>
         </Box>
       </Box>
@@ -324,7 +308,6 @@ const EmployeeList: React.FC = () => {
               <TableRow sx={{ backgroundColor: '#f5f5f5' }}>
                 <TableCell>Employee</TableCell>
                 <TableCell>Employee ID</TableCell>
-                <TableCell>Login Info</TableCell>
                 <TableCell>Contact</TableCell>
                 <TableCell>Department</TableCell>
                 <TableCell>Designation</TableCell>
@@ -352,29 +335,6 @@ const EmployeeList: React.FC = () => {
                     </Box>
                   </TableCell>
                   <TableCell><Typography variant="body2" sx={{ fontFamily: 'monospace' }}>{employee.employeeId}</Typography></TableCell>
-                  <TableCell>
-                    <Typography variant="caption" sx={{ fontFamily: 'monospace', display: 'block' }}>
-                      User: {employee.employeeId}
-                    </Typography>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                      <Typography variant="caption" sx={{ fontFamily: 'monospace' }}>
-                        Pass: {showPasswords[employee.id!] ? 'password123' : '••••••••'}
-                      </Typography>
-                      <Tooltip title={showPasswords[employee.id!] ? 'Hide password' : 'Show password'}>
-                        <IconButton
-                          size="small"
-                          onClick={() => togglePasswordVisibility(employee.id!)}
-                          sx={{ p: '2px', color: 'text.secondary', '&:hover': { color: 'primary.main' } }}
-                        >
-                          {showPasswords[employee.id!] ? (
-                            <VisibilityOffIcon sx={{ fontSize: 16 }} />
-                          ) : (
-                            <VisibilityIcon sx={{ fontSize: 16 }} />
-                          )}
-                        </IconButton>
-                      </Tooltip>
-                    </Box>
-                  </TableCell>
                   <TableCell><Typography variant="body2">{employee.mobile}</Typography></TableCell>
                   <TableCell><Typography variant="body2">{employee.departmentName}</Typography></TableCell>
                   <TableCell><Typography variant="body2">{employee.designationName}</Typography></TableCell>
